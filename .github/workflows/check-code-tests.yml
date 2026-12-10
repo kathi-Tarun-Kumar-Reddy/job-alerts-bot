@@ -1,0 +1,89 @@
+name: "Check: code tests (automatic on code changes, sends nothing)"
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches-ignore:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit tests (all external calls mocked)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUNBUFFERED: "1"
+      # Belt and braces: no credentials exist in this job, so nothing can be sent.
+      TELEGRAM_BOT_TOKEN: ""
+      TELEGRAM_CHAT_ID: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Validate Python syntax
+        run: python -m compileall -q jobbot tests
+
+      - name: Validate configuration and state
+        run: |
+          python -m json.tool config/config.json > /dev/null
+          python -m json.tool config/my_settings.json > /dev/null
+          python -m json.tool data/state_v2.json > /dev/null
+          python -c "from jobbot.core import config_loader; config_loader.load_config(allow_unknown_experience=True); print('config: VALID')"
+
+      - name: Naukri URL normalisation smoke test
+        run: python -m jobbot.sources.naukri_adapter
+
+      - name: Install test-only dependency (workflow YAML validation)
+        run: python -m pip install pyyaml==6.0.2 pypdf==7.3.1
+
+      - name: Run unit tests
+        run: python -m unittest discover -v -s tests -t . -p "test_*.py"
+
+      - name: Production files unchanged by tests (modified or newly created)
+        run: |
+          changes="$(git status --porcelain -- data config DASHBOARD.md)"
+          if [ -n "$changes" ]; then echo "$changes"; exit 1; fi
+
+  ai-integration:
+    name: AI model tests (real model, temporary files)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: unit-tests
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-all-MiniLM-L6-v2-v1
+
+      - name: Install AI dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: AI matching integration test
+        run: python -m tests.test_ai_integration
+
+      - name: Full agent dry run (isolated temp state, no Telegram)
+        run: python -m tests.test_agent_dry_run
+
+      - name: Production files unchanged
+        run: |
+          changes="$(git status --porcelain -- data config DASHBOARD.md)"
+          if [ -n "$changes" ]; then echo "$changes"; exit 1; fi

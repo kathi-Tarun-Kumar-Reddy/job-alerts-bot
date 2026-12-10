@@ -1,0 +1,57 @@
+name: "Check: career sites and inbox (manual, read-only, sends nothing)"
+
+# Replaces the former browser-automation Naukri test. Nothing here opens Naukri or LinkedIn
+# pages: it checks the permitted integrations only (public employer job-board APIs
+# and, if configured, the read-only job-alert inbox), then runs a full discovery
+# dry run against temporary files. No state is written to the repo, nothing is sent.
+
+on:
+  workflow_dispatch:
+    inputs:
+      check_email:
+        description: "Also test the IMAP job-alert inbox (read-only)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    name: Validate employer boards, inbox and a discovery dry run
+    timeout-minutes: 10
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Validate employer boards (schema, India vacancies, relevant roles)
+        run: python -m jobbot.validate_boards
+
+      - name: Check email-alert inbox (read-only)
+        if: ${{ inputs.check_email }}
+        env:
+          IMAP_USER: ${{ secrets.IMAP_USER }}
+          IMAP_PASSWORD: ${{ secrets.IMAP_PASSWORD }}
+          IMAP_HOST: ${{ secrets.IMAP_HOST }}
+        run: python -c "from jobbot import validate_boards as v; from jobbot.core import config_loader as c; print('Email alerts:', v.check_email(c.load_config()))"
+
+      - name: Full discovery dry run (temporary state, no Telegram)
+        if: hashFiles('config/candidate_profile.json') != ''
+        env:
+          DRY_RUN: "true"
+          JOB_STATE_FILE: ${{ runner.temp }}/state_v2.json
+          BOT_STATE_FILE: ${{ runner.temp }}/bot_state.json
+          JOB_QUEUE_FILE: ${{ runner.temp }}/eligible_jobs.json
+          APPLICATIONS_FILE: ${{ runner.temp }}/applications.json
+        run: |
+          cp data/state_v2.json "$JOB_STATE_FILE"
+          python -m jobbot.check_new_jobs
+
+      - name: Production files unchanged
+        run: git diff --exit-code

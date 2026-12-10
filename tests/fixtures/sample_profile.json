@@ -1,0 +1,73 @@
+{
+  "_note": "Fictional sample profile used by the unit tests.",
+  "candidate": {
+    "experience_years": 5,
+    "target_roles": [
+      "DevOps Engineer",
+      "Site Reliability Engineer",
+      "Cloud Engineer",
+      "Platform Engineer",
+      "Kubernetes Engineer",
+      "CI/CD Engineer"
+    ]
+  },
+  "technical_skills": {
+    "primary": [
+      "AWS",
+      "Kubernetes",
+      "EKS",
+      "Docker",
+      "Terraform",
+      "Jenkins",
+      "Linux",
+      "Helm",
+      "Argo CD",
+      "Git",
+      "CI/CD",
+      "GitOps",
+      "Ansible",
+      "Bash",
+      "GitHub Actions"
+    ],
+    "secondary": [
+      "Vault",
+      "External Secrets",
+      "IAM",
+      "VPC/Networking",
+      "EC2",
+      "S3",
+      "EBS/EFS",
+      "CloudWatch",
+      "TLS/SSL",
+      "Kafka",
+      "Istio/Envoy",
+      "Grafana",
+      "Splunk",
+      "Dynatrace",
+      "Container Registry",
+      "Nginx",
+      "Tomcat",
+      "Lambda",
+      "SQL",
+      "Maven/Gradle",
+      "SonarQube",
+      "Nexus/Artifactory",
+      "Prometheus"
+    ]
+  },
+  "responsibilities": [
+    "Deployed and managed containerized applications using Kubernetes, Docker, Helm, Argo CD and GitOps",
+    "Supported AWS infrastructure and cloud-native applications running on Amazon EKS",
+    "Troubleshot Kubernetes deployments, pods, services, ConfigMaps, Secrets and application connectivity",
+    "Built and maintained CI/CD pipelines using Jenkins, Git, Maven, Nexus and SonarQube",
+    "Automated infrastructure with Terraform and Ansible",
+    "Managed application secrets with HashiCorp Vault and External Secrets Operator",
+    "Renewed TLS certificates and fixed Java keystore and truststore issues",
+    "Supported Kafka-based integrations and Kubernetes networking",
+    "Managed Docker image tagging, registry onboarding and deployment validation",
+    "Monitored applications with Grafana, Splunk and Dynatrace and resolved production incidents",
+    "Administered Linux servers, Nginx and Tomcat",
+    "Wrote deployment documentation, troubleshooting guides and runbooks",
+    "Managed AWS EC2, VPC, S3, IAM, Lambda and CloudWatch resources"
+  ]
+}

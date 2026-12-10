@@ -1,0 +1,25 @@
+{
+  "_help": "Edit the values below, then commit. Full explanation of every option: SETUP_GUIDE.md, step 3.",
+
+  "preferred_city": "Bengaluru",
+  "other_indian_cities": true,
+  "remote_jobs": true,
+
+  "_job_types_help": "One or more of: devops_cloud, software, data, ml_ai, qa_testing, it_support, security",
+  "job_types": ["devops_cloud"],
+
+  "_experience_help": "null = read it from your resume. Or a number, e.g. 3 or 4.5",
+  "experience_years": null,
+
+  "target_roles": [],
+  "extra_title_keywords": [],
+  "exclude_title_keywords": [],
+  "include_senior_roles": false,
+  "include_internships": false,
+
+  "walk_in_alerts": true,
+  "walk_in_other_cities": false,
+  "naukri_reminder": true,
+  "daily_summary": true,
+  "fortnightly_report": true
+}

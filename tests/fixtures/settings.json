@@ -1,0 +1,13 @@
+{
+  "_help": "Settings used by the unit tests only. Your own settings are in config/my_settings.json.",
+  "preferred_city": "Hyderabad",
+  "other_indian_cities": true,
+  "remote_jobs": true,
+  "job_types": ["devops_cloud"],
+  "experience_years": 5,
+  "target_roles": [],
+  "walk_in_alerts": true,
+  "naukri_reminder": true,
+  "daily_summary": true,
+  "fortnightly_report": true
+}

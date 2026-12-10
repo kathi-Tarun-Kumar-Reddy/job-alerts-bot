@@ -1,0 +1,33 @@
+Sample Candidate
+DevOps Engineer | candidate@example.com | +91 90000 00000
+linkedin.com/in/sample-candidate | github.com/sample-candidate
+
+SUMMARY
+DevOps Engineer with 4 years of experience building and running cloud platforms on AWS.
+Hands-on with Kubernetes, Docker, Terraform and Jenkins; 2 years of experience with Kafka.
+
+SKILLS
+Cloud: AWS (EC2, S3, IAM, VPC, CloudWatch), EKS
+Containers: Kubernetes, Docker, Helm
+CI/CD: Jenkins, GitHub Actions, Git
+Infrastructure as code: Terraform, Ansible
+Monitoring: Prometheus, Grafana
+Scripting: Bash, Python
+Operating systems: Linux
+
+EXPERIENCE
+Example Technologies Pvt Ltd, DevOps Engineer, 2022 - present
+- Built and maintained CI/CD pipelines in Jenkins and GitHub Actions for 30 microservices
+- Managed Kubernetes clusters on Amazon EKS and deployed services with Helm charts
+- Automated AWS infrastructure with Terraform modules and reusable Ansible roles
+- Set up Prometheus and Grafana dashboards and alerts for production services
+- Reduced deployment time by 40% by containerising legacy applications with Docker
+- Troubleshot Linux servers, networking issues and failed Kubernetes deployments
+
+Another Example Ltd, Cloud Support Engineer, 2021 - 2022
+- Supported customers running workloads on AWS EC2, S3 and IAM
+- Wrote Bash and Python scripts to automate routine Linux maintenance tasks
+- Monitored Kafka consumers and resolved production incidents within SLA
+
+EDUCATION
+B.Tech in Computer Science, Example University, 2021

@@ -1,0 +1,59 @@
+name: "Setup: check my settings (sends one test message)"
+
+# Run this after setup (Actions -> this workflow -> Run workflow). It reads your
+# resume and settings, shows what the bot understood, and sends it to your
+# Telegram so you know the connection works. It writes nothing to the repository.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check settings, resume and Telegram
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Repository must be private
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private || echo unknown)
+          if [ "$private" != "true" ]; then
+            echo "::error::This repository is public. Make it private first (SETUP_GUIDE.md, step 1): your resume profile and job history would otherwise be visible to everyone."
+            exit 1
+          fi
+          echo "Repository is private: OK"
+
+      - name: Secrets present (values are never shown)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_AUTHORIZED_USER_ID: ${{ secrets.TELEGRAM_AUTHORIZED_USER_ID }}
+          IMAP_USER: ${{ secrets.IMAP_USER }}
+        run: |
+          missing=0
+          for name in TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID TELEGRAM_AUTHORIZED_USER_ID; do
+            if [ -n "${!name}" ]; then echo "$name: set"; else echo "::error::$name is missing (SETUP_GUIDE.md, step 4)"; missing=1; fi
+          done
+          if [ -n "$IMAP_USER" ]; then echo "IMAP_USER: set (Naukri/LinkedIn email alerts on)"; else echo "IMAP_USER: not set (optional)"; fi
+          exit $missing
+
+      - name: Read resume and settings, send the result to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RESUME_TEXT: ${{ secrets.RESUME_TEXT }}
+        run: |
+          python -m pip install --quiet pypdf==7.3.1
+          python -m jobbot.profile.build_profile --preview
