@@ -24,128 +24,112 @@
   --shadow:0 20px 50px -24px rgba(15,23,42,.25);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);
   font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   -webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
-img,svg{display:block}
-.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
 .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 :focus-visible{outline:2px solid var(--a2);outline-offset:3px;border-radius:8px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.inline-code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(--surface2);border:1px solid var(--line);padding:1px 7px;border-radius:6px}
 
 /* ---------- header ---------- */
 header{position:sticky;top:0;z-index:50;backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);
-  background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid transparent;transition:border-color .3s}
+  background:color-mix(in srgb,var(--bg) 80%,transparent);border-bottom:1px solid transparent;transition:border-color .3s}
 header.scrolled{border-bottom-color:var(--line)}
-.nav{display:flex;align-items:center;gap:18px;height:64px}
+.nav{display:flex;align-items:center;gap:14px;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:750;text-decoration:none;letter-spacing:-.01em}
 .logo-mark{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;font-size:16px}
-.nav-links{display:flex;gap:4px;margin-left:auto}
+.nav-links{display:flex;gap:2px;margin-left:auto}
 .nav-links a{padding:8px 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-size:15px;transition:.2s}
 .nav-links a:hover{color:var(--text);background:var(--surface2)}
 .icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);
-  display:grid;place-items:center;cursor:pointer;transition:.2s}
+  display:grid;place-items:center;cursor:pointer;transition:.2s;flex:none}
 .icon-btn:hover{border-color:color-mix(in srgb,var(--a2) 50%,var(--line))}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:650;text-decoration:none;
-  border:1px solid var(--line);cursor:pointer;font-size:15px;transition:transform .15s,box-shadow .2s,background .2s;white-space:nowrap}
+  border:1px solid var(--line);cursor:pointer;font-size:15px;transition:transform .15s,box-shadow .2s;white-space:nowrap;font-family:inherit}
 .btn:hover{transform:translateY(-1px)}
-.btn-primary{background:var(--text);color:var(--bg);border-color:transparent;box-shadow:0 10px 30px -10px color-mix(in srgb,var(--a2) 60%,transparent)}
+.btn-primary{background:var(--text);color:var(--bg);border-color:transparent;box-shadow:0 10px 30px -12px color-mix(in srgb,var(--a2) 60%,transparent)}
 .btn-ghost{background:var(--surface);color:var(--text)}
 .btn-sm{padding:8px 14px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .menu-btn{display:none}
 
 /* ---------- hero ---------- */
-.hero{position:relative;padding:70px 0 40px;overflow:hidden}
+.hero{position:relative;padding:64px 0 24px;overflow:hidden;isolation:isolate}
 .hero::before{content:"";position:absolute;inset:-200px -100px auto;height:700px;z-index:-1;
-  background:radial-gradient(600px 300px at 20% 30%,color-mix(in srgb,var(--a1) 22%,transparent),transparent 70%),
-             radial-gradient(500px 300px at 80% 20%,color-mix(in srgb,var(--a3) 22%,transparent),transparent 70%),
-             radial-gradient(500px 260px at 60% 70%,color-mix(in srgb,var(--a2) 16%,transparent),transparent 70%)}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+  background:radial-gradient(600px 300px at 20% 30%,color-mix(in srgb,var(--a1) 20%,transparent),transparent 70%),
+             radial-gradient(500px 300px at 85% 25%,color-mix(in srgb,var(--a3) 18%,transparent),transparent 70%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.45;
   background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%)}
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+  background-size:44px 44px;mask-image:radial-gradient(ellipse at 40% 30%,#000 25%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 40% 30%,#000 25%,transparent 70%)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:56px;align-items:center}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;border:1px solid var(--line);
-  background:color-mix(in srgb,var(--surface) 80%,transparent);font-size:13.5px;color:var(--muted)}
+  background:var(--surface);font-size:13.5px;color:var(--muted)}
 .badge b{background:var(--grad);color:#06121a;padding:2px 9px;border-radius:999px;font-size:12px}
-h1{font-size:clamp(38px,5.6vw,66px);line-height:1.04;letter-spacing:-.035em;margin:20px 0 18px;font-weight:800}
-.lead{font-size:clamp(17px,1.6vw,19.5px);color:var(--muted);max-width:560px;margin:0 0 28px}
+h1{font-size:clamp(36px,4.4vw,56px);line-height:1.08;letter-spacing:-.035em;margin:18px 0 16px;font-weight:800}
+.lead{font-size:clamp(17px,1.5vw,19px);color:var(--muted);max-width:540px;margin:0 0 26px}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
-.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
 .pill::before{content:"✓";color:var(--a1);font-weight:800}
 
 /* ---------- phone ---------- */
-.phone-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
-.phone{width:min(360px,100%);height:560px;border-radius:40px;padding:10px;background:linear-gradient(160deg,#2a2f3d,#11141b);
-  box-shadow:var(--shadow),0 0 0 1px rgba(255,255,255,.06) inset;position:relative}
+.phone-col{display:flex;flex-direction:column;align-items:center}
+.phone{width:100%;max-width:360px;height:500px;border-radius:40px;padding:10px;background:linear-gradient(160deg,#2a2f3d,#11141b);
+  box-shadow:var(--shadow),0 0 0 1px rgba(255,255,255,.06) inset}
 .screen{height:100%;border-radius:31px;overflow:hidden;background:#0e1621;display:flex;flex-direction:column}
-.tg-top{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;background:#17212b;color:#fff}
+.tg-top{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;background:#17212b;color:#fff;flex:none}
 .tg-ava{width:36px;height:36px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-size:17px}
-.tg-top small{display:block;color:#7f91a4;font-size:12px}
-.tg-chat{flex:1;padding:14px 12px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;overflow:hidden;
-  background:radial-gradient(circle at 30% 20%,rgba(52,211,153,.06),transparent 40%),#0e1621}
-.msg{background:#182533;color:#e6edf3;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:13.5px;line-height:1.45;max-width:94%;
-  animation:pop .45s cubic-bezier(.2,.9,.3,1.2) both;box-shadow:0 2px 0 rgba(0,0,0,.2)}
-.msg.me{align-self:flex-end;background:#2b5278;border-radius:14px 14px 4px 14px}
+.tg-top b{font-size:15px}
+.tg-top small{display:block;color:#7f91a4;font-size:12px;line-height:1.2}
+.tg-chat{flex:1;min-height:0;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;overflow:hidden;background:#0e1621}
+.msg{background:#182533;color:#e6edf3;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:13.5px;line-height:1.45;
+  animation:pop .45s cubic-bezier(.2,.9,.3,1.15) both;flex:none}
+.msg.me{align-self:flex-end;background:#2b5278;border-radius:14px 14px 4px 14px;max-width:80%}
 .msg .lvl{font-weight:800;font-size:12.5px;letter-spacing:.02em}
-.msg .t{font-weight:700;font-size:14.5px;margin:2px 0}
+.msg .t{font-weight:700;font-size:14.5px;margin:2px 0 1px}
 .msg .meta{color:#8ea3b8;font-size:12.5px}
+.msg .sk{font-size:12.5px;margin-top:3px}
 .msg .ok{color:#7ee2b8}.msg .miss{color:#f6c177}
-.kb{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}
-.kb span{background:rgba(255,255,255,.07);border-radius:8px;text-align:center;font-size:12px;padding:6px 4px;color:#cfe1f2}
-.kb span.full{grid-column:1/-1}
-@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
-.tg-input{display:flex;gap:6px;padding:10px;background:#17212b;flex-wrap:wrap}
-.tg-input button{flex:1;min-width:60px;background:#232e3c;color:#9fd0ff;border:0;border-radius:10px;padding:8px 6px;font:600 12.5px ui-monospace,Consolas,monospace;cursor:pointer;transition:.15s}
+.kb{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
+.kb span{background:rgba(255,255,255,.07);border-radius:8px;text-align:center;font-size:12px;padding:5px 2px;color:#cfe1f2;white-space:nowrap}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.tg-input{display:flex;gap:6px;padding:10px;background:#17212b;flex:none}
+.tg-input button{flex:1;background:#232e3c;color:#9fd0ff;border:0;border-radius:10px;padding:8px 4px;font:600 12.5px ui-monospace,Consolas,monospace;cursor:pointer;transition:.15s}
 .tg-input button:hover{background:#2c3a4b}
-.phone-note{margin-top:14px;font-size:13px;color:var(--faint);text-align:center}
-.float-card{position:absolute;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px;box-shadow:var(--shadow);
-  animation:float 6s ease-in-out infinite}
-.float-card b{display:block;font-size:18px}
-.fc1{left:-10px;top:90px}.fc2{right:-14px;bottom:150px;animation-delay:-3s}
-@keyframes float{50%{transform:translateY(-10px)}}
+.phone-note{margin:12px 0 0;font-size:13px;color:var(--faint);text-align:center}
 
 /* ---------- stats ---------- */
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:56px 0 0}
-.stat{background:var(--surface);padding:22px 18px;text-align:center}
-.stat b{display:block;font-size:clamp(26px,3vw,34px);letter-spacing:-.02em;font-weight:800}
-.stat span{color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:56px}
+.stat{background:var(--surface);padding:20px 16px;text-align:center}
+.stat b{display:block;font-size:clamp(26px,3vw,32px);letter-spacing:-.02em;font-weight:800;line-height:1.2}
+.stat span{color:var(--muted);font-size:13.5px}
 
 /* ---------- sections ---------- */
-section{padding:96px 0}
-.sec-head{max-width:680px;margin:0 0 44px}
-.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--a1);margin-bottom:10px}
-h2{font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-.03em;margin:0 0 14px;font-weight:800}
-.sec-head p{color:var(--muted);font-size:17.5px;margin:0}
-.center{text-align:center;margin-left:auto;margin-right:auto}
+section{padding:88px 0}
+.alt{background:var(--bg2)}
+.sec-head{max-width:640px;margin:0 0 36px}
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--a1);margin-bottom:8px}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.12;letter-spacing:-.03em;margin:0 0 12px;font-weight:800}
+.sec-head p{color:var(--muted);font-size:17px;margin:0}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:24px}
 
-/* stepper */
-.steps{display:grid;grid-template-columns:320px 1fr;gap:26px}
-.step-list{display:flex;flex-direction:column;gap:10px}
-.step-btn{display:flex;gap:14px;align-items:flex-start;text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line);
-  background:var(--surface);color:var(--text);cursor:pointer;font:inherit;transition:.2s}
-.step-btn:hover{border-color:color-mix(in srgb,var(--a2) 40%,var(--line))}
-.step-btn[aria-selected="true"]{border-color:transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--grad) border-box;border:1px solid transparent}
-.step-num{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:var(--surface2);font-size:14px}
-.step-btn[aria-selected="true"] .step-num{background:var(--grad);color:#06121a}
-.step-btn b{display:block}
-.step-btn small{color:var(--muted);font-size:13.5px}
-.step-panel{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:28px;min-height:340px}
-.step-panel h3{margin:0 0 6px;font-size:22px;letter-spacing:-.01em}
-.step-panel p{color:var(--muted);margin:0 0 18px}
-.step-panel ol{margin:0;padding-left:20px;color:var(--text)}
-.step-panel li{margin:8px 0}
-.step-panel code,.inline-code{font-family:ui-monospace,Consolas,monospace;font-size:13.5px;background:var(--surface2);border:1px solid var(--line);padding:1px 7px;border-radius:6px}
-.progress{height:4px;background:var(--surface2);border-radius:4px;margin-bottom:22px;overflow:hidden}
-.progress i{display:block;height:100%;background:var(--grad);width:33%;transition:width .4s}
+/* steps */
+.step .num{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-weight:800;background:var(--grad);color:#06121a;margin-bottom:14px}
+.step h3{margin:0 0 6px;font-size:18px}
+.step p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.step ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
+.step li{margin:4px 0}
+.step b{color:var(--text)}
+.step-cta{margin-top:22px;display:flex;justify-content:center}
 
 /* builder */
-.builder{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
-.card{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:24px}
-.field{margin-bottom:24px}
+.builder{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px;align-items:start}
+.field{margin-bottom:22px}
 .field:last-child{margin-bottom:0}
 .field-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:10px}
 .field-h b{font-size:15.5px}
@@ -153,17 +137,17 @@ h2{font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-.03em;margin
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:999px;padding:6px 13px;font:inherit;font-size:14px;cursor:pointer;transition:.15s}
 .chip:hover{border-color:color-mix(in srgb,var(--a2) 50%,var(--line))}
-.chip[aria-pressed="true"]{background:color-mix(in srgb,var(--a1) 18%,var(--surface2));border-color:color-mix(in srgb,var(--a1) 60%,transparent);color:var(--text)}
+.chip[aria-pressed="true"]{background:color-mix(in srgb,var(--a1) 18%,var(--surface2));border-color:color-mix(in srgb,var(--a1) 60%,transparent)}
 .chip[aria-pressed="true"]::before{content:"✓ ";color:var(--a1);font-weight:800}
 .chip:disabled{opacity:.4;cursor:not-allowed}
 .search{width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit;margin-bottom:10px}
-.city-box{max-height:142px;overflow:auto;padding:2px}
+.hint{color:var(--faint);font-size:13px;align-self:center;margin-left:4px}
 .jt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .jt-btn{text-align:left;border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--text);font:inherit;transition:.15s}
 .jt-btn b{display:block;font-size:14.5px}
 .jt-btn small{color:var(--muted);font-size:12.5px;line-height:1.35;display:block}
 .jt-btn[aria-pressed="true"]{border-color:color-mix(in srgb,var(--a1) 60%,transparent);background:color-mix(in srgb,var(--a1) 13%,var(--surface2))}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--surface2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--surface2);flex-wrap:wrap}
 .seg button{border:0;background:none;color:var(--muted);padding:7px 14px;border-radius:9px;font:inherit;font-size:14px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .range-row{display:flex;align-items:center;gap:14px;margin-top:12px}
@@ -173,106 +157,97 @@ input[type=range]{flex:1;accent-color:var(--a1)}
 .toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tog{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);cursor:pointer;font-size:14px}
 .tog input{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:.2s;margin:0}
-.tog input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.tog input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .tog input:checked{background:var(--a1)}
 .tog input:checked::after{left:19px}
 .code-card{position:sticky;top:84px;padding:0;overflow:hidden}
-.code-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line);background:var(--surface2)}
-.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
-.code-top .mono{font-size:13px;color:var(--muted)}
-pre.yaml{margin:0;padding:18px 20px;font:13.5px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:auto;max-height:520px;white-space:pre}
+.code-top{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line);background:var(--surface2)}
+.code-top .file{flex:1;font:13px ui-monospace,Consolas,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+pre.yaml{margin:0;padding:18px 20px;font:13.5px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:auto;max-height:480px;white-space:pre}
 .y-k{color:var(--a2)}.y-v{color:var(--a1)}.y-c{color:var(--faint)}.y-b{color:var(--a3)}
-.warn{margin:0 18px 16px;padding:10px 12px;border-radius:10px;font-size:13.5px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);display:none}
-.code-foot{padding:0 18px 18px;color:var(--muted);font-size:13.5px}
+.warn{margin:0 18px 14px;padding:10px 12px;border-radius:10px;font-size:13.5px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.warn[hidden]{display:none}
+.code-foot{padding:0 18px 18px;margin:0;color:var(--muted);font-size:13.5px}
 
 /* score */
-.score{display:grid;grid-template-columns:.9fr 1.1fr;gap:22px;align-items:stretch}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
-.ring-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
-.ring{position:relative;width:200px;height:200px}
-.ring svg{transform:rotate(-90deg)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.score{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:20px}
+.ring-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.ring{position:relative;width:190px;height:190px}
+.ring svg{transform:rotate(-90deg);display:block}
 .ring circle{fill:none;stroke-width:14}
 .ring .bg{stroke:var(--surface2)}
 .ring .fg{stroke:url(#g);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
 .ring-val{position:absolute;inset:0;display:grid;place-items:center;align-content:center}
-.ring-val b{font-size:48px;letter-spacing:-.03em;line-height:1}
+.ring-val b{font-size:46px;letter-spacing:-.03em;line-height:1}
 .ring-val span{color:var(--muted);font-size:13px}
 .level{font-weight:800;padding:6px 14px;border-radius:999px;font-size:14px;border:1px solid var(--line);background:var(--surface2)}
-.bars{display:flex;flex-direction:column;gap:16px}
+.ex-job{color:var(--muted);font-size:14.5px;margin:0}
+.bars{display:flex;flex-direction:column;gap:15px}
 .bar-h{display:flex;justify-content:space-between;font-size:14.5px;margin-bottom:6px}
 .bar-h span{color:var(--muted)}
 .bar{height:10px;border-radius:10px;background:var(--surface2);overflow:hidden}
 .bar i{display:block;height:100%;width:0;border-radius:10px;background:var(--grad);transition:width .9s cubic-bezier(.2,.8,.2,1)}
-.score-note{color:var(--muted);font-size:14.5px;margin-top:18px}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.lv{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 16px}
+.lv b{display:block;font-size:15px}
+.lv small{color:var(--muted);font-size:13.5px}
 
-/* levels + features */
-.grid{display:grid;gap:16px}
-.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
-.lvl-card{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:20px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
-.lvl-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--a2) 35%,var(--line))}
-.lvl-card .e{font-size:26px}
-.lvl-card h3{margin:8px 0 4px;font-size:17px}
-.lvl-card p{margin:0;color:var(--muted);font-size:14.5px}
-.lvl-card .tag{position:absolute;top:16px;right:16px;font-size:12px;font-weight:800;color:var(--muted)}
-.feat{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:22px;position:relative;overflow:hidden;transition:.25s}
-.feat::before{content:"";position:absolute;inset:0;opacity:0;transition:.3s;
-  background:radial-gradient(400px 160px at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--a2) 14%,transparent),transparent 70%)}
+/* features */
+.feat{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:22px;position:relative;overflow:hidden;transition:border-color .25s}
+.feat::before{content:"";position:absolute;inset:0;opacity:0;transition:.3s;pointer-events:none;
+  background:radial-gradient(380px 160px at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--a2) 14%,transparent),transparent 70%)}
 .feat:hover::before{opacity:1}
 .feat:hover{border-color:color-mix(in srgb,var(--a2) 35%,var(--line))}
-.feat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--surface2);font-size:20px;margin-bottom:14px;position:relative}
-.feat h3{margin:0 0 6px;font-size:17px;position:relative}
-.feat p{margin:0;color:var(--muted);font-size:14.5px;position:relative}
-
-/* sources */
-.src{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:24px}
-.src .n{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}
-.src h3{margin:10px 0 6px;font-size:17px}
-.src p{margin:0;color:var(--muted);font-size:14.5px}
+.feat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--surface2);font-size:20px;margin-bottom:12px}
+.feat h3{margin:0 0 6px;font-size:17px}
+.feat p{margin:0;color:var(--muted);font-size:14.5px}
 
 /* privacy */
-.privacy{border:1px solid var(--line);border-radius:24px;padding:44px;
+.privacy{border:1px solid var(--line);border-radius:24px;padding:40px;
   background:radial-gradient(500px 200px at 0% 0%,color-mix(in srgb,var(--a1) 12%,transparent),transparent 70%),var(--surface);
-  display:grid;grid-template-columns:.9fr 1.1fr;gap:40px}
-.ticks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.ticks li{display:flex;gap:12px;padding:14px 16px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+  display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:36px;align-items:center}
+.privacy p{color:var(--muted);font-size:17px;margin:0}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ticks li{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);font-size:15px}
 .ticks li::before{content:"🔒";flex:none}
-.ticks b{display:block}
-.ticks span{color:var(--muted);font-size:14.5px}
+.ticks span{color:var(--muted)}
 
 /* faq */
-.faq{max-width:820px;margin:0 auto}
+.faq{max-width:800px;margin:0 auto}
 details{border-bottom:1px solid var(--line)}
-summary{list-style:none;cursor:pointer;padding:20px 4px;font-weight:650;font-size:17px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+summary{list-style:none;cursor:pointer;padding:18px 4px;font-weight:650;font-size:17px;display:flex;justify-content:space-between;gap:16px;align-items:center}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:24px;font-weight:400;color:var(--muted);transition:transform .25s}
+summary::after{content:"+";font-size:24px;font-weight:400;color:var(--muted);transition:transform .25s;flex:none}
 details[open] summary::after{transform:rotate(45deg)}
-details .ans{color:var(--muted);padding:0 4px 20px;margin:0}
+details p{color:var(--muted);padding:0 4px 18px;margin:0}
 
-/* final cta */
-.final{text-align:center;border-radius:28px;padding:64px 24px;position:relative;overflow:hidden;border:1px solid var(--line);
-  background:radial-gradient(600px 240px at 50% 0%,color-mix(in srgb,var(--a2) 22%,transparent),transparent 70%),var(--surface)}
-.final h2{margin-bottom:12px}
-.final p{color:var(--muted);margin:0 auto 26px;max-width:520px}
+/* final */
+.final{text-align:center;border-radius:28px;padding:56px 24px;border:1px solid var(--line);
+  background:radial-gradient(600px 240px at 50% 0%,color-mix(in srgb,var(--a2) 20%,transparent),transparent 70%),var(--surface)}
+.final p{color:var(--muted);margin:0 auto 24px;max-width:520px}
 .final .cta{justify-content:center}
 
-footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
-.foot{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:26px}
-.foot a{color:var(--muted);text-decoration:none;margin-left:16px}
+footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
+.foot{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:24px}
+.foot nav{display:flex;gap:16px;flex-wrap:wrap}
+.foot a{color:var(--muted);text-decoration:none}
 .foot a:hover{color:var(--text)}
 
-/* reveal */
-.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+/* reveal (only when JS runs) */
+.js .reveal{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
 .js .reveal.in{opacity:1;transform:none}
-.hero-grid>*,.builder>*,.score>*,.steps>*,.privacy>*{min-width:0}
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;background:var(--text);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:650;font-size:14px;transition:.3s;z-index:99;pointer-events:none}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,24px);opacity:0;visibility:hidden;background:var(--text);color:var(--bg);
+  padding:10px 18px;border-radius:12px;font-weight:650;font-size:14px;transition:.25s;z-index:99;pointer-events:none}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 
-@media (max-width:980px){
-  .hero-grid,.builder,.score,.privacy,.steps{grid-template-columns:1fr}
+@media (max-width:1020px){
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .builder,.score,.privacy{grid-template-columns:1fr}
   .code-card{position:static}
-  .g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .levels{grid-template-columns:repeat(2,1fr)}
   .stats{grid-template-columns:repeat(3,1fr)}
-  .float-card{display:none}
   .privacy{padding:28px}
 }
 @media (max-width:720px){
@@ -280,13 +255,12 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
   .nav-links.open{display:flex}
   .menu-btn{display:grid}
   #themeBtn{margin-left:auto}
-  h1 br{display:none}
   .nav .gh{display:none}
-  .g4,.g3,.g2,.jt,.toggles{grid-template-columns:1fr}
+  .g3,.jt,.toggles,.levels{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(2,1fr)}
   .stats .stat:last-child{grid-column:1/-1}
-  section{padding:70px 0}
-  .hero{padding-top:40px}
+  section{padding:64px 0}
+  .hero{padding-top:36px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -301,12 +275,11 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
     <a class="logo" href="#"><span class="logo-mark" aria-hidden="true">🔔</span>Job Alerts Bot</a>
     <nav class="nav-links" id="navLinks" aria-label="Main">
       <a href="#how">How it works</a>
-      <a href="#builder">Settings builder</a>
+      <a href="#builder">Settings</a>
       <a href="#score">Match score</a>
-      <a href="#privacy">Privacy</a>
       <a href="#faq">FAQ</a>
     </nav>
-    <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme" title="Theme">
+    <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
     </button>
     <a class="btn btn-sm btn-ghost gh" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot">
@@ -325,8 +298,8 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <span class="badge"><b>FREE</b> Runs on your own private GitHub · no sign-up</span>
-        <h1>Tech jobs in India, <br><span class="grad-text">matched to your resume</span>, <br>straight to Telegram.</h1>
+        <span class="badge"><b>FREE</b> Runs on your own private GitHub</span>
+        <h1>New tech jobs, <span class="grad-text">matched to your resume</span>, on Telegram.</h1>
         <p class="lead">Upload your resume and pick your cities. Every hour the bot checks company career pages,
           scores each new job against your resume and sends you only the good ones. You apply yourself.</p>
         <div class="cta">
@@ -334,7 +307,7 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
             Use this template
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
-          <a class="btn btn-ghost" href="#builder">Build my settings</a>
+          <a class="btn btn-ghost" href="#how">How it works</a>
         </div>
         <div class="pills">
           <span class="pill">No coding</span><span class="pill">~20 min setup</span>
@@ -342,9 +315,7 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
         </div>
       </div>
 
-      <div class="phone-wrap">
-        <div class="float-card fc1"><span style="color:var(--muted)">Checks every</span><b class="grad-text">1 hour</b></div>
-        <div class="float-card fc2"><span style="color:var(--muted)">Your city</span><b>first ↑</b></div>
+      <div class="phone-col">
         <div class="phone" role="img" aria-label="Example Telegram alerts from the bot">
           <div class="screen">
             <div class="tg-top">
@@ -360,7 +331,7 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
             </div>
           </div>
         </div>
-        <p class="phone-note">Example alerts with made-up jobs · tap a command to try it</p>
+        <p class="phone-note">Example alerts (made-up jobs). Tap a command to try it.</p>
       </div>
     </div>
 
@@ -379,37 +350,49 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="eyebrow">How it works</span>
-      <h2>Three steps in your browser. Then it runs by itself.</h2>
-      <p>No server, no app to install. Everything happens in your own private GitHub copy.</p>
+      <h2>Set it up once. It runs by itself.</h2>
+      <p>Three steps in your browser, about 20 minutes. No server and no app to install.</p>
     </div>
-    <div class="steps reveal">
-      <div class="step-list" role="tablist" aria-label="Setup steps">
-        <button class="step-btn" role="tab" aria-selected="true" data-step="0"><span class="step-num">1</span><span><b>Make your private copy</b><small>One click, about 1 minute</small></span></button>
-        <button class="step-btn" role="tab" aria-selected="false" data-step="1"><span class="step-num">2</span><span><b>Add resume and settings</b><small>Upload a file, pick cities</small></span></button>
-        <button class="step-btn" role="tab" aria-selected="false" data-step="2"><span class="step-num">3</span><span><b>Connect Telegram</b><small>Create a bot, paste 3 secrets</small></span></button>
+    <div class="grid g3">
+      <div class="card step reveal">
+        <div class="num">1</div>
+        <h3>Make your private copy</h3>
+        <p>Your resume and job list stay in your own GitHub account.</p>
+        <ul><li>Click <b>Use this template</b></li><li>Choose <b>Private</b> → Create</li></ul>
       </div>
-      <div class="step-panel" role="tabpanel" aria-live="polite">
-        <div class="progress"><i id="prog"></i></div>
-        <div id="stepBody"></div>
+      <div class="card step reveal">
+        <div class="num">2</div>
+        <h3>Add resume &amp; settings</h3>
+        <p>Upload your resume and choose your cities and job types.</p>
+        <ul><li>Upload to the <b>resume</b> folder</li><li>Paste settings from the <a href="#builder">builder below</a></li></ul>
       </div>
+      <div class="card step reveal">
+        <div class="num">3</div>
+        <h3>Connect Telegram</h3>
+        <p>Create your own bot and paste three values into GitHub.</p>
+        <ul><li>@BotFather → <b>/newbot</b></li><li>Add 3 secrets in GitHub settings</li></ul>
+      </div>
+    </div>
+    <div class="step-cta reveal">
+      <a class="btn btn-ghost" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/blob/main/SETUP_GUIDE.md">Step-by-step setup guide →</a>
     </div>
   </div>
 </section>
 
 <!-- ================= BUILDER ================= -->
-<section id="builder" style="background:var(--bg2)">
+<section id="builder" class="alt">
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="eyebrow">Settings builder</span>
       <h2>Pick your options. Copy one file.</h2>
-      <p>Choose below and get a ready <span class="inline-code">config/my_settings.yml</span> to paste into your copy. Nothing you pick leaves this page.</p>
+      <p>Your choices make a ready <span class="inline-code">config/my_settings.yml</span>. Nothing you pick leaves this page.</p>
     </div>
     <div class="builder reveal">
       <div class="card">
         <div class="field">
-          <div class="field-h"><b>Your cities</b><small id="cityCount">0 / 5 selected</small></div>
-          <input class="search" id="citySearch" type="search" placeholder="Search a city…" aria-label="Search a city">
-          <div class="chips city-box" id="cities"></div>
+          <div class="field-h"><b>Your cities</b><small id="cityCount">1 / 5 selected</small></div>
+          <input class="search" id="citySearch" type="search" placeholder="Search all 45 cities…" aria-label="Search a city">
+          <div class="chips" id="cities"></div>
         </div>
         <div class="field">
           <div class="field-h"><b>Job types</b><small>pick one or more</small></div>
@@ -418,9 +401,9 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
         <div class="field">
           <div class="field-h"><b>Experience</b><small id="expHint">read from your resume</small></div>
           <div class="seg" id="expMode">
-            <button aria-pressed="true" data-mode="auto">From resume</button>
-            <button aria-pressed="false" data-mode="fresher">Fresher</button>
-            <button aria-pressed="false" data-mode="years">Years</button>
+            <button type="button" aria-pressed="true" data-mode="auto">From resume</button>
+            <button type="button" aria-pressed="false" data-mode="fresher">Fresher</button>
+            <button type="button" aria-pressed="false" data-mode="years">Years</button>
           </div>
           <div class="range-row" id="expRange" hidden>
             <input type="range" id="years" min="0.5" max="20" step="0.5" value="3" aria-label="Years of experience">
@@ -444,13 +427,12 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
 
       <div class="card code-card">
         <div class="code-top">
-          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-          <span class="mono">config/my_settings.yml</span>
-          <button class="btn btn-sm btn-primary" id="copyBtn">Copy</button>
+          <span class="file">config/my_settings.yml</span>
+          <button class="btn btn-sm btn-primary" id="copyBtn" type="button">Copy</button>
         </div>
         <pre class="yaml" id="yaml" aria-live="polite"></pre>
-        <div class="warn" id="warn"></div>
-        <p class="code-foot">In your copy, open <span class="inline-code">config/my_settings.yml</span> → ✏️ Edit → select all → paste → <b>Commit changes</b>. The bot runs within minutes.</p>
+        <div class="warn" id="warn" hidden></div>
+        <p class="code-foot">In your copy: open <span class="inline-code">config/my_settings.yml</span> → ✏️ Edit → select all → paste → <b>Commit changes</b>.</p>
       </div>
     </div>
   </div>
@@ -462,17 +444,17 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
     <div class="sec-head reveal">
       <span class="eyebrow">Match score</span>
       <h2>Every alert says <span class="grad-text">why</span> it matched.</h2>
-      <p>Each job gets a score out of 100 from five parts. Try the examples.</p>
+      <p>Each job gets a score out of 100 from five parts. Tap an example.</p>
     </div>
-    <div class="tabs reveal" role="tablist" aria-label="Example matches">
-      <button class="chip" aria-pressed="true" data-ex="0">Strong match</button>
-      <button class="chip" aria-pressed="false" data-ex="1">Good match</button>
-      <button class="chip" aria-pressed="false" data-ex="2">Weaker match</button>
+    <div class="tabs reveal" role="group" aria-label="Example matches">
+      <button class="chip" type="button" aria-pressed="true" data-ex="0">Strong match</button>
+      <button class="chip" type="button" aria-pressed="false" data-ex="1">Good match</button>
+      <button class="chip" type="button" aria-pressed="false" data-ex="2">Weaker match</button>
     </div>
     <div class="score reveal">
       <div class="card ring-box">
         <div class="ring">
-          <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
+          <svg width="190" height="190" viewBox="0 0 200 200" aria-hidden="true">
             <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset=".55" stop-color="#60a5fa"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
             <circle class="bg" cx="100" cy="100" r="86"/>
             <circle class="fg" id="ringFg" cx="100" cy="100" r="86" stroke-dasharray="540.35" stroke-dashoffset="540.35"/>
@@ -480,80 +462,53 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
           <div class="ring-val"><b id="scoreVal">0</b><span>out of 100</span></div>
         </div>
         <span class="level" id="levelTag">—</span>
-        <div id="exJob" style="color:var(--muted);font-size:14.5px"></div>
+        <p class="ex-job" id="exJob"></p>
       </div>
       <div class="card">
         <div class="bars" id="bars"></div>
-        <p class="score-note">Responsibilities are compared with a small AI model (all-MiniLM-L6-v2) that runs free on GitHub. Jobs under 50 are not sent.</p>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- ================= LEVELS ================= -->
-<section style="padding-top:0">
-  <div class="wrap">
-    <div class="grid g4">
-      <div class="lvl-card reveal"><span class="tag">80+ · last hour</span><div class="e">🚨</div><h3>Urgent</h3><p>A strong match posted within the last hour. Sent first.</p></div>
-      <div class="lvl-card reveal"><span class="tag">80+</span><div class="e">🔥</div><h3>High match</h3><p>Sent one by one, jobs in your city first.</p></div>
-      <div class="lvl-card reveal"><span class="tag">65+</span><div class="e">✅</div><h3>Good match</h3><p>Worth a look. Sent individually after high matches.</p></div>
-      <div class="lvl-card reveal"><span class="tag">50+</span><div class="e">🔎</div><h3>Review</h3><p>Weaker or incomplete matches, grouped in one digest.</p></div>
+    <div class="levels reveal">
+      <div class="lv"><b>🚨 Urgent · 80+</b><small>Posted in the last hour. Sent first.</small></div>
+      <div class="lv"><b>🔥 High · 80+</b><small>Sent one by one, your city first.</small></div>
+      <div class="lv"><b>✅ Good · 65+</b><small>Sent after high matches.</small></div>
+      <div class="lv"><b>🔎 Review · 50+</b><small>Grouped in one digest. Under 50: not sent.</small></div>
     </div>
   </div>
 </section>
 
 <!-- ================= FEATURES ================= -->
-<section id="features" style="background:var(--bg2)">
+<section class="alt">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="eyebrow">Features</span>
-      <h2>Fewer, better alerts, and a tracker that keeps itself up to date.</h2>
+      <span class="eyebrow">What you get</span>
+      <h2>Fewer, better alerts, and a tracker that updates itself.</h2>
     </div>
     <div class="grid g3">
       <div class="feat reveal"><div class="ic">🧩</div><h3>Skill gaps</h3><p>The skills you have and the ones the job wants that you're missing.</p></div>
+      <div class="feat reveal"><div class="ic">📋</div><h3>One-tap tracking</h3><p>Apply, Save, Details, Applied and Not interested buttons on every alert.</p></div>
       <div class="feat reveal"><div class="ic">🚶</div><h3>Walk-in drives</h3><p>Walk-in interviews in your cities, always sent on their own.</p></div>
-      <div class="feat reveal"><div class="ic">📋</div><h3>One-tap tracking</h3><p>Apply, Save, Details, Mark as applied and Not interested buttons on every alert.</p></div>
-      <div class="feat reveal"><div class="ic">📊</div><h3>Auto dashboard</h3><p><span class="inline-code">DASHBOARD.md</span> lists applications, open matches and source health after every run.</p></div>
+      <div class="feat reveal"><div class="ic">📊</div><h3>Auto dashboard</h3><p>A tracker page in your copy lists applications and open matches after every run.</p></div>
       <div class="feat reveal"><div class="ic">🌙</div><h3>Daily summary</h3><p>A 9 PM recap of the day, plus a progress report every second Sunday.</p></div>
-      <div class="feat reveal"><div class="ic">⏰</div><h3>Never silently stops</h3><p>Warns you if hourly runs were missed. Optional free backup timer and dead-man's switch.</p></div>
-      <div class="feat reveal"><div class="ic">🔁</div><h3>Starts by itself</h3><p>Commit a new resume or settings and it runs within minutes. Nothing to start by hand.</p></div>
-      <div class="feat reveal"><div class="ic">🛠️</div><h3>Tells you what to fix</h3><p>A typo in your settings? You get one clear Telegram message with exactly what to change.</p></div>
-      <div class="feat reveal"><div class="ic">📧</div><h3>Naukri &amp; LinkedIn too</h3><p>Optional: reads the job-alert emails they send you. The bot never visits those sites.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= SOURCES ================= -->
-<section>
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Where jobs come from</span>
-      <h2>Straight from employers' own job boards.</h2>
-      <p>Only public company career pages checked to hire in India, plus your own alert emails if you want them.</p>
-    </div>
-    <div class="grid g3">
-      <div class="src reveal"><div class="n grad-text">76</div><h3>Company job boards</h3><p>Greenhouse, Lever, SmartRecruiters and Ashby boards of companies hiring in India.</p></div>
-      <div class="src reveal"><div class="n grad-text">21</div><h3>Workday career sites</h3><p>Large employers, read politely: a few per run so their sites aren't overloaded.</p></div>
-      <div class="src reveal"><div class="n grad-text">+</div><h3>Your alert emails</h3><p>Naukri and LinkedIn job alerts from your Gmail, read-only. Never sends or deletes email.</p></div>
+      <div class="feat reveal"><div class="ic">🛠️</div><h3>Tells you what to fix</h3><p>A mistake in your settings? One clear Telegram message says what to change.</p></div>
     </div>
   </div>
 </section>
 
 <!-- ================= PRIVACY ================= -->
-<section id="privacy" style="padding-top:0">
+<section id="privacy">
   <div class="wrap">
     <div class="privacy reveal">
       <div>
-        <span class="eyebrow">Privacy by design</span>
+        <span class="eyebrow">Privacy</span>
         <h2>Your data stays in your account.</h2>
-        <p style="color:var(--muted);font-size:17px">There is no server and no account with us. The bot runs inside your own private GitHub repository, with your own Telegram bot.</p>
+        <p>There is no server and no account with us. The bot runs in your own private GitHub copy, with your own Telegram bot.</p>
       </div>
       <ul class="ticks">
-        <li><span><b>Refuses to run in public</b><span>If your copy is ever made public, the bot stops.</span></span></li>
-        <li><span><b>No personal details stored</b><span>Name, email, phone and links are never saved, only skills and experience.</span></span></li>
-        <li><span><b>Secrets stay secret</b><span>Tokens live in GitHub Secrets and are never printed.</span></span></li>
-        <li><span><b>Only you control it</b><span>Telegram buttons work only for your own user ID.</span></span></li>
-        <li><span><b>Never applies for you</b><span>No logins to job portals, no forms, nothing sent to employers.</span></span></li>
+        <li><span><b style="color:var(--text)">Stops if made public</b> · your copy must stay private</span></li>
+        <li><span><b style="color:var(--text)">No personal details saved</b> · only skills and experience</span></li>
+        <li><span><b style="color:var(--text)">Secrets stay secret</b> · tokens live in GitHub Secrets</span></li>
+        <li><span><b style="color:var(--text)">Never applies for you</b> · no logins, no forms, nothing sent to employers</span></li>
       </ul>
     </div>
   </div>
@@ -562,18 +517,16 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
 <!-- ================= FAQ ================= -->
 <section id="faq" style="padding-top:0">
   <div class="wrap">
-    <div class="sec-head center reveal" style="text-align:center">
+    <div class="sec-head reveal" style="text-align:center;margin-left:auto;margin-right:auto">
       <span class="eyebrow">FAQ</span>
       <h2>Questions</h2>
     </div>
     <div class="faq reveal">
-      <details><summary>Is it really free?</summary><p class="ans">Telegram is free. GitHub gives private repositories 2,000 free Actions minutes a month on the Free plan, and the bot normally uses less than that. Check GitHub's billing page for the current allowance.</p></details>
-      <details><summary>Does it apply to jobs for me?</summary><p class="ans">No, never. It finds and ranks jobs. You open each one and apply yourself on the employer's website.</p></details>
-      <details><summary>Do I need to know coding?</summary><p class="ans">No. You upload a file, edit a few lines (or use the settings builder above), and paste three values into GitHub. If something is wrong, the bot tells you on Telegram exactly what to fix.</p></details>
-      <details><summary>Does my laptop need to stay on?</summary><p class="ans">No. It runs on GitHub every hour from 7 AM to midnight India time.</p></details>
-      <details><summary>Which cities and roles does it support?</summary><p class="ans">Any of 45 Indian cities, up to 5 at once, plus remote jobs and other cities if you want them. Job types: DevOps/Cloud, Software, Data, ML/AI, QA/Testing, IT Support and Security.</p></details>
-      <details><summary>Does it cover every company?</summary><p class="ans">No. It covers the job boards listed in its config plus your Naukri/LinkedIn alert emails. Companies with their own custom career portals aren't included.</p></details>
-      <details><summary>How do I get updates later?</summary><p class="ans">Copies made from a template don't update by themselves. Make a fresh copy and move your resume and settings over, or copy the changed files yourself. The setup guide explains both.</p></details>
+      <details><summary>Is it really free?</summary><p>Telegram is free. GitHub gives private repositories 2,000 free Actions minutes a month on the Free plan, and the bot normally uses less than that. Check GitHub's billing page for the current allowance.</p></details>
+      <details><summary>Does it apply to jobs for me?</summary><p>No, never. It finds and ranks jobs. You open each one and apply yourself on the employer's website.</p></details>
+      <details><summary>Do I need to know coding?</summary><p>No. You upload a file, paste your settings from the builder above, and add three values in GitHub. If something is wrong, the bot tells you on Telegram what to fix.</p></details>
+      <details><summary>Does my laptop need to stay on?</summary><p>No. It runs on GitHub every hour from 7 AM to midnight India time.</p></details>
+      <details><summary>Where do the jobs come from?</summary><p>Companies' own public job boards (Greenhouse, Lever, SmartRecruiters, Ashby and Workday), checked to hire in India. Optionally also your Naukri and LinkedIn alert emails. Companies with their own custom career portals aren't covered.</p></details>
     </div>
   </div>
 </section>
@@ -586,7 +539,7 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
       <p>Make your private copy, add your resume, connect Telegram. That's it.</p>
       <div class="cta">
         <a class="btn btn-primary" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/generate">Use this template</a>
-        <a class="btn btn-ghost" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/blob/main/SETUP_GUIDE.md">Read the setup guide</a>
+        <a class="btn btn-ghost" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/blob/main/SETUP_GUIDE.md">Setup guide</a>
       </div>
     </div>
   </div>
@@ -596,11 +549,11 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
 <footer>
   <div class="wrap foot">
     <span>Open source · MIT licence · Not affiliated with any job site or employer.</span>
-    <span>
+    <nav aria-label="Footer">
       <a href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot">GitHub</a>
       <a href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/blob/main/SETUP_GUIDE.md">Setup guide</a>
       <a href="#top">Back to top ↑</a>
-    </span>
+    </nav>
   </div>
 </footer>
 
@@ -610,8 +563,8 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
 (function () {
   "use strict";
   document.documentElement.classList.add("js");
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var q = function (s, r) { return (r || document).querySelector(s); };
+  var qa = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function el(tag, cls, text) {
@@ -621,8 +574,8 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
     return e;
   }
   function toast(msg) {
-    var t = $("#toast"); t.textContent = msg; t.classList.add("show");
-    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 1800);
+    var t = q("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, 1800);
   }
 
   /* ---------- theme ---------- */
@@ -630,70 +583,61 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
   try { saved = localStorage.getItem("jab-theme"); } catch (e) {}
   var theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
   root.setAttribute("data-theme", theme);
-  $("#themeBtn").addEventListener("click", function () {
+  q("#themeBtn").addEventListener("click", function () {
     theme = theme === "dark" ? "light" : "dark";
     root.setAttribute("data-theme", theme);
     try { localStorage.setItem("jab-theme", theme); } catch (e) {}
   });
 
   /* ---------- header + menu ---------- */
-  var header = $("header");
+  var header = q("header");
   window.addEventListener("scroll", function () { header.classList.toggle("scrolled", window.scrollY > 8); }, { passive: true });
-  var menuBtn = $("#menuBtn"), links = $("#navLinks");
+  var menuBtn = q("#menuBtn"), links = q("#navLinks");
+  function closeMenu() { links.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }
   menuBtn.addEventListener("click", function () {
     var open = links.classList.toggle("open");
     menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
   });
-  $$("#navLinks a").forEach(function (a) { a.addEventListener("click", function () { links.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }); });
+  qa("#navLinks a").forEach(function (a) { a.addEventListener("click", closeMenu); });
 
   /* ---------- reveal + counters ---------- */
   function countUp(node) {
     var target = +node.getAttribute("data-count"), start = null;
-    if (reduce) { node.textContent = target; return; }
-    setTimeout(function () { node.textContent = target; }, 1500);   // always ends on the real number
+    if (reduce) return;
+    setTimeout(function () { node.textContent = target; }, 1400);      // always ends on the real number
     node.textContent = "0";
     function step(ts) {
       if (!start) start = ts;
-      var p = Math.min((ts - start) / 1100, 1);
+      var p = Math.min((ts - start) / 1000, 1);
       node.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
       if (p < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
   }
+  function show(n) {
+    if (n.classList.contains("in")) return;
+    n.classList.add("in");
+    qa("[data-count]", n).forEach(countUp);
+  }
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        io.unobserve(en.target);
-        if (en.target.classList.contains("in")) return;   // already shown by the backup below
-        en.target.classList.add("in");
-        $$("[data-count]", en.target).forEach(countUp);
-      });
-    }, { threshold: 0.12 });
-    $$(".reveal").forEach(function (n) { io.observe(n); });
-  } else {
-    $$(".reveal").forEach(function (n) { n.classList.add("in"); });
-    $$("[data-count]").forEach(countUp);
+      entries.forEach(function (en) { if (en.isIntersecting) { show(en.target); io.unobserve(en.target); } });
+    }, { threshold: 0.1 });
+    qa(".reveal").forEach(function (n) { io.observe(n); });
   }
-
-  /* backup: reveal anything on screen even if IntersectionObserver never fires */
-  function revealVisible() {
+  function revealVisible() {                        // backup if the observer never fires
     var h = window.innerHeight || document.documentElement.clientHeight;
-    $$(".reveal:not(.in)").forEach(function (n) {
+    qa(".reveal:not(.in)").forEach(function (n) {
       var r = n.getBoundingClientRect();
-      if (r.top < h * 0.92 && r.bottom > 0) {
-        n.classList.add("in");
-        $$("[data-count]", n).forEach(countUp);
-      }
+      if (r.top < h * 0.95 && r.bottom > 0) show(n);
     });
   }
   window.addEventListener("scroll", revealVisible, { passive: true });
   window.addEventListener("resize", revealVisible);
   window.addEventListener("load", revealVisible);
-  setTimeout(revealVisible, 600);
+  setTimeout(revealVisible, 500);
 
-  /* feature card spotlight */
-  $$(".feat").forEach(function (c) {
+  qa(".feat").forEach(function (c) {
     c.addEventListener("pointermove", function (e) {
       var r = c.getBoundingClientRect();
       c.style.setProperty("--mx", (e.clientX - r.left) + "px");
@@ -701,34 +645,35 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
     });
   });
 
-  /* ---------- phone chat ---------- */
+  /* ---------- phone chat: two compact alerts at a time, never cut off ---------- */
   var ALERTS = [
-    { lvl: "🚨 URGENT · 91/100", color: "#ff8fa3", t: "Senior DevOps Engineer", meta: "📍 Hyderabad · posted 25 min ago", ok: "Kubernetes, Terraform, AWS", miss: "Go" },
-    { lvl: "🔥 HIGH MATCH · 86/100", color: "#ffb86b", t: "Backend Engineer (Java)", meta: "📍 Bengaluru · posted 2 h ago", ok: "Java, Spring Boot, SQL", miss: "Kafka" },
+    { lvl: "🚨 URGENT · 91/100", color: "#ff8fa3", t: "Senior DevOps Engineer", meta: "📍 Hyderabad · 25 min ago", ok: "Kubernetes, AWS", miss: "Go" },
+    { lvl: "🔥 HIGH MATCH · 86/100", color: "#ffb86b", t: "Backend Engineer (Java)", meta: "📍 Bengaluru · 2 h ago", ok: "Java, Spring Boot", miss: "Kafka" },
     { lvl: "🚶 WALK-IN DRIVE", color: "#8bd5ff", t: "QA Automation Engineer", meta: "📍 Chennai · Saturday 10 AM", ok: "Selenium, Java", miss: "" },
-    { lvl: "✅ GOOD MATCH · 72/100", color: "#7ee2b8", t: "Data Engineer", meta: "📍 Remote (India) · posted 5 h ago", ok: "Python, SQL, Airflow", miss: "Spark" }
+    { lvl: "✅ GOOD MATCH · 72/100", color: "#7ee2b8", t: "Data Engineer", meta: "📍 Remote (India) · 5 h ago", ok: "Python, SQL", miss: "Spark" }
   ];
   var REPLIES = {
     "/latest": "📰 Latest matches\n1. Senior DevOps Engineer · 91\n2. Backend Engineer (Java) · 86\n3. Data Engineer · 72",
     "/saved": "⭐ Saved jobs\n• Backend Engineer (Java) · Bengaluru\n• Data Engineer · Remote",
     "/stats": "📊 This week\nNew matches: 23 · Applied: 4\nInterviews: 1 · Saved: 6",
-    "/help": "Commands: /latest /high /walkins /saved /applied /stats /status /help"
+    "/help": "Commands:\n/latest /high /walkins /saved\n/applied /stats /status /help"
   };
-  var chat = $("#chat"), ai = 0, timer = null;
+  var chat = q("#chat"), ai = 0, timer = null;
   function addNode(node) {
     chat.appendChild(node);
-    while (chat.children.length > 3) chat.removeChild(chat.firstChild);
+    while (chat.children.length > 2) chat.removeChild(chat.firstChild);
   }
   function alertNode(a) {
     var m = el("div", "msg");
     var l = el("div", "lvl", a.lvl); l.style.color = a.color; m.appendChild(l);
     m.appendChild(el("div", "t", a.t));
     m.appendChild(el("div", "meta", a.meta));
-    var ok = el("div", null); ok.appendChild(el("span", "ok", "✅ " + a.ok)); m.appendChild(ok);
-    if (a.miss) { var ms = el("div", null); ms.appendChild(el("span", "miss", "➕ Missing: " + a.miss)); m.appendChild(ms); }
+    var sk = el("div", "sk");
+    sk.appendChild(el("span", "ok", "✅ " + a.ok));
+    if (a.miss) { sk.appendChild(document.createTextNode("  ")); sk.appendChild(el("span", "miss", "➕ " + a.miss)); }
+    m.appendChild(sk);
     var kb = el("div", "kb");
-    ["🚀 Apply now", "⭐ Save", "📋 Details", "❌ Not interested"].forEach(function (b) { kb.appendChild(el("span", null, b)); });
-    kb.appendChild(el("span", "full", "✅ Mark as applied"));
+    ["🚀 Apply", "⭐ Save", "📋 Details"].forEach(function (b) { kb.appendChild(el("span", null, b)); });
     m.appendChild(kb);
     return m;
   }
@@ -738,71 +683,38 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
     return m;
   }
   function nextAlert() { addNode(alertNode(ALERTS[ai % ALERTS.length])); ai++; }
-  function startLoop() { clearInterval(timer); if (!reduce) timer = setInterval(nextAlert, 3600); }
-  nextAlert(); nextAlert();
-  startLoop();
-  $$(".tg-input button").forEach(function (b) {
+  function startLoop() { clearInterval(timer); if (!reduce) timer = setInterval(nextAlert, 3800); }
+  nextAlert(); nextAlert(); startLoop();
+  qa(".tg-input button").forEach(function (b) {
     b.addEventListener("click", function () {
       var cmd = b.getAttribute("data-cmd");
       clearInterval(timer);
       addNode(textNode(cmd, true));
-      setTimeout(function () { addNode(textNode(REPLIES[cmd])); }, 500);
-      clearTimeout(startLoop._t); startLoop._t = setTimeout(startLoop, 7000);
+      setTimeout(function () { addNode(textNode(REPLIES[cmd])); }, 450);
+      clearTimeout(startLoop.t); startLoop.t = setTimeout(startLoop, 6000);
     });
   });
-
-  /* ---------- steps ---------- */
-  var STEPS = [
-    { h: "Make your private copy", p: "Your own copy keeps your resume and job list in your account only.",
-      li: ["Click <b>Use this template</b> at the top of this page.", "Give it any name and choose <b>Private</b>.", "Click <b>Create repository</b>. Done."] },
-    { h: "Add your resume and settings", p: "A text-based PDF, Word (.docx) or .txt resume works. A scanned photo won't.",
-      li: ["Open the <code>resume</code> folder → <b>Add file → Upload files</b> → commit.", "Open <code>config/my_settings.yml</code> → ✏️ Edit.", "Paste the file from the <a href=\"#builder\">settings builder</a> (or edit the values) → <b>Commit changes</b>."] },
-    { h: "Connect Telegram", p: "About 5 minutes. Your first alerts arrive within minutes of finishing.",
-      li: ["In Telegram, message <b>@BotFather</b> → <code>/newbot</code> → copy the token. Open your bot and press <b>Start</b>.", "Get your Id from <b>@userinfobot</b>.", "GitHub → <b>Settings → Secrets and variables → Actions</b>: add <code>TELEGRAM_BOT_TOKEN</code>, <code>TELEGRAM_CHAT_ID</code> and <code>TELEGRAM_AUTHORIZED_USER_ID</code>.", "<b>Settings → Actions → General</b> → Read and write permissions → Save."] }
-  ];
-  function showStep(i) {
-    $$(".step-btn").forEach(function (b, j) { b.setAttribute("aria-selected", i === j ? "true" : "false"); });
-    var s = STEPS[i], body = $("#stepBody");
-    body.innerHTML = "";                        // content below is static text from this file only
-    body.appendChild(el("h3", null, s.h));
-    body.appendChild(el("p", null, s.p));
-    var ol = el("ol");
-    s.li.forEach(function (html) { var li = el("li"); li.innerHTML = html; ol.appendChild(li); });
-    body.appendChild(ol);
-    if (i < STEPS.length - 1) {
-      var nb = el("button", "btn btn-sm btn-ghost", "Next step →"); nb.style.marginTop = "22px";
-      nb.addEventListener("click", function () { showStep(i + 1); });
-      body.appendChild(nb);
-    } else {
-      var a = el("a", "btn btn-sm btn-primary", "Open the full setup guide"); a.style.marginTop = "22px";
-      a.href = "https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/blob/main/SETUP_GUIDE.md";
-      body.appendChild(a);
-    }
-    $("#prog").style.width = ((i + 1) / STEPS.length * 100) + "%";
-  }
-  $$(".step-btn").forEach(function (b) { b.addEventListener("click", function () { showStep(+b.getAttribute("data-step")); }); });
-  showStep(0);
 
   /* ---------- settings builder ---------- */
   var CITIES = ["Ahmedabad","Bengaluru","Bhopal","Bhubaneswar","Chandigarh","Chennai","Coimbatore","Dehradun","Delhi NCR","Faridabad","Ghaziabad","Goa","Guntur","Gurugram","Guwahati","Hubballi","Hyderabad","Indore","Jaipur","Kakinada","Kochi","Kolkata","Kozhikode","Lucknow","Madurai","Mangaluru","Mumbai","Mysuru","Nagercoil","Nagpur","Nashik","Noida","Patna","Puducherry","Pune","Raipur","Ranchi","Surat","Thiruvananthapuram","Tiruchirappalli","Tirupati","Vadodara","Vijayawada","Visakhapatnam","Warangal"];
   var POPULAR = ["Hyderabad","Bengaluru","Chennai","Pune","Mumbai","Delhi NCR","Noida","Gurugram","Kolkata","Kochi"];
   var JOBS = [
-    ["devops_cloud", "DevOps / Cloud", "DevOps, SRE, Cloud, Platform, Kubernetes"],
-    ["software", "Software", "Backend, frontend, full stack, mobile, SDE"],
-    ["data", "Data", "Data engineer, analyst, scientist, BI, ETL"],
-    ["ml_ai", "ML / AI", "Machine learning, GenAI, NLP, vision"],
-    ["qa_testing", "QA / Testing", "Automation, SDET, performance, manual"],
-    ["it_support", "IT Support", "App support, system & network admin, DBA"],
-    ["security", "Security", "Security engineer, SOC, cyber security, VAPT"]
+    ["devops_cloud", "DevOps / Cloud", "DevOps, SRE, Cloud, Platform"],
+    ["software", "Software", "Backend, frontend, full stack, mobile"],
+    ["data", "Data", "Data engineer, analyst, scientist, BI"],
+    ["ml_ai", "ML / AI", "Machine learning, GenAI, NLP"],
+    ["qa_testing", "QA / Testing", "Automation, SDET, manual testing"],
+    ["it_support", "IT Support", "App support, system admin, DBA"],
+    ["security", "Security", "Security engineer, SOC, VAPT"]
   ];
   var state = { cities: ["Hyderabad"], jobs: ["software"], exp: "auto", years: 3 };
   var MAX = 5;
 
   function renderCities() {
-    var q = $("#citySearch").value.trim().toLowerCase(), box = $("#cities");
+    var term = q("#citySearch").value.trim().toLowerCase(), box = q("#cities");
     box.innerHTML = "";
-    var list = q ? CITIES.filter(function (c) { return c.toLowerCase().indexOf(q) !== -1; })
-                 : POPULAR.concat(state.cities.filter(function (c) { return POPULAR.indexOf(c) === -1; }));
+    var list = term ? CITIES.filter(function (c) { return c.toLowerCase().indexOf(term) !== -1; })
+                    : POPULAR.concat(state.cities.filter(function (c) { return POPULAR.indexOf(c) === -1; }));
     list.forEach(function (c) {
       var on = state.cities.indexOf(c) !== -1;
       var b = el("button", "chip", c);
@@ -815,11 +727,10 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
       });
       box.appendChild(b);
     });
-    if (!list.length) box.appendChild(el("span", null, "No city found. Use one from the list in my_settings.yml."));
-    if (!q) { var more = el("span", null, "Type to search all 45 cities"); more.style.cssText = "color:var(--faint);font-size:13px;align-self:center;margin-left:4px"; box.appendChild(more); }
-    $("#cityCount").textContent = state.cities.length + " / " + MAX + " selected";
+    if (!list.length) box.appendChild(el("span", "hint", "No city found."));
+    q("#cityCount").textContent = state.cities.length + " / " + MAX + " selected";
   }
-  $("#citySearch").addEventListener("input", renderCities);
+  q("#citySearch").addEventListener("input", renderCities);
 
   JOBS.forEach(function (j) {
     var b = el("button", "jt-btn"); b.type = "button";
@@ -831,48 +742,39 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
       b.setAttribute("aria-pressed", i === -1 ? "true" : "false");
       renderYaml();
     });
-    $("#jobTypes").appendChild(b);
+    q("#jobTypes").appendChild(b);
   });
 
-  $$("#expMode button").forEach(function (b) {
+  qa("#expMode button").forEach(function (b) {
     b.addEventListener("click", function () {
       state.exp = b.getAttribute("data-mode");
-      $$("#expMode button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      $("#expRange").hidden = state.exp !== "years";
-      $("#expHint").textContent = { auto: "read from your resume", fresher: "internships & trainee roles included", years: "your total years" }[state.exp];
+      qa("#expMode button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      q("#expRange").hidden = state.exp !== "years";
+      q("#expHint").textContent = { auto: "read from your resume", fresher: "internships & trainee roles included", years: "your total years" }[state.exp];
       renderYaml();
     });
   });
-  $("#years").addEventListener("input", function (e) {
-    state.years = +e.target.value; $("#yearsOut").textContent = state.years + " yrs"; renderYaml();
+  q("#years").addEventListener("input", function (e) {
+    state.years = +e.target.value; q("#yearsOut").textContent = state.years + " yrs"; renderYaml();
   });
-  $$(".tog input").forEach(function (i) { i.addEventListener("change", renderYaml); });
+  qa(".tog input").forEach(function (i) { i.addEventListener("change", renderYaml); });
 
-  function yn(key) { return $('.tog input[data-key="' + key + '"]').checked ? "yes" : "no"; }
+  function yn(key) { return q('.tog input[data-key="' + key + '"]').checked ? "yes" : "no"; }
   function buildLines() {
     var city = state.cities.length === 1 ? state.cities[0] : "[" + state.cities.join(", ") + "]";
     var exp = state.exp === "auto" ? "auto" : state.exp === "fresher" ? "0" : String(state.years);
     return [
-      ["c", "# Job alert settings, made with the settings builder"],
-      ["c", "# 1. Where"],
+      ["c", "# Job alert settings (made with the settings builder)"],
       ["kv", "preferred_city", city],
       ["kv", "other_indian_cities", yn("other_indian_cities")],
       ["kv", "remote_jobs", yn("remote_jobs")],
-      ["", ""],
-      ["c", "# 2. What kind of jobs"],
       ["kv", "job_types", "[" + state.jobs.join(", ") + "]"],
-      ["", ""],
-      ["c", "# 3. Experience (auto = read from resume, 0 = fresher)"],
       ["kv", "experience_years", exp],
-      ["", ""],
-      ["c", "# 4. Optional fine-tuning"],
       ["kv", "target_roles", "[]"],
       ["kv", "extra_title_keywords", "[]"],
       ["kv", "exclude_title_keywords", "[]"],
       ["kv", "include_senior_roles", yn("include_senior_roles")],
       ["kv", "include_internships", yn("include_internships")],
-      ["", ""],
-      ["c", "# 5. Telegram messages"],
       ["kv", "walk_in_alerts", yn("walk_in_alerts")],
       ["kv", "walk_in_other_cities", yn("walk_in_other_cities")],
       ["kv", "daily_summary", yn("daily_summary")],
@@ -880,10 +782,10 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
     ];
   }
   function renderYaml() {
-    var pre = $("#yaml"); pre.innerHTML = "";
+    var pre = q("#yaml"); pre.innerHTML = "";
     buildLines().forEach(function (l) {
       if (l[0] === "c") pre.appendChild(el("span", "y-c", l[1]));
-      else if (l[0] === "kv") {
+      else {
         pre.appendChild(el("span", "y-k", l[1]));
         pre.appendChild(document.createTextNode(": "));
         pre.appendChild(el("span", /^(yes|no)$/.test(l[2]) ? "y-b" : "y-v", l[2]));
@@ -893,13 +795,13 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
     var problems = [];
     if (!state.cities.length) problems.push("Pick at least one city.");
     if (!state.jobs.length) problems.push("Pick at least one job type.");
-    var w = $("#warn"); w.textContent = problems.join(" "); w.style.display = problems.length ? "block" : "none";
-    $("#copyBtn").disabled = problems.length > 0;
+    var w = q("#warn"); w.textContent = problems.join(" "); w.hidden = !problems.length;
+    q("#copyBtn").disabled = problems.length > 0;
   }
   function yamlText() {
     return buildLines().map(function (l) { return l[0] === "kv" ? l[1] + ": " + l[2] : l[1]; }).join("\n") + "\n";
   }
-  $("#copyBtn").addEventListener("click", function () {
+  q("#copyBtn").addEventListener("click", function () {
     var text = yamlText();
     function fallback() {
       var ta = el("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
@@ -915,11 +817,11 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
   /* ---------- score demo ---------- */
   var PARTS = [["Skills", 35], ["Role", 25], ["Experience", 15], ["Responsibilities", 15], ["Location", 10]];
   var EX = [
-    { v: [31, 25, 15, 11, 10], job: "Example: DevOps Engineer in your city, skills overlap strongly" },
-    { v: [24, 20, 15, 9, 5], job: "Example: Software Engineer in another city, some skills missing" },
-    { v: [15, 15, 10, 6, 10], job: "Example: related role, fewer matching skills" }
+    { v: [31, 25, 15, 11, 10], job: "DevOps Engineer in your city, skills overlap strongly" },
+    { v: [24, 20, 15, 9, 5], job: "Software Engineer in another city, some skills missing" },
+    { v: [15, 15, 10, 6, 10], job: "Related role, fewer matching skills" }
   ];
-  var barsBox = $("#bars");
+  var barsBox = q("#bars");
   PARTS.forEach(function (p) {
     var row = el("div");
     var h = el("div", "bar-h"); h.appendChild(el("b", null, p[0])); var s = el("span", null, "0 / " + p[1]); h.appendChild(s);
@@ -928,34 +830,28 @@ footer{padding:40px 0 50px;color:var(--faint);font-size:14px}
     p.push(s, fill);
   });
   function level(total) {
-    if (total >= 80) return ["🔥 HIGH MATCH (🚨 URGENT if posted in the last hour)", "var(--hot)"];
+    if (total >= 80) return ["🔥 HIGH MATCH", "var(--hot)"];
     if (total >= 65) return ["✅ GOOD MATCH", "var(--a1)"];
-    if (total >= 50) return ["🔎 REVIEW · sent in the digest", "var(--a2)"];
+    if (total >= 50) return ["🔎 REVIEW", "var(--a2)"];
     return ["Not sent", "var(--muted)"];
   }
   function showEx(i) {
-    $$("[data-ex]").forEach(function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-ex") === i ? "true" : "false"); });
+    qa("[data-ex]").forEach(function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-ex") === i ? "true" : "false"); });
     var ex = EX[i], total = 0;
     PARTS.forEach(function (p, j) {
       total += ex.v[j];
       p[2].textContent = ex.v[j] + " / " + p[1];
       p[3].style.width = (ex.v[j] / p[1] * 100) + "%";
     });
-    var C = 540.35;
-    $("#ringFg").style.strokeDashoffset = C * (1 - total / 100);
-    var sv = $("#scoreVal"), from = +sv.textContent || 0, t0 = null;
+    q("#ringFg").style.strokeDashoffset = 540.35 * (1 - total / 100);
+    var sv = q("#scoreVal"), from = +sv.textContent || 0, t0 = null;
     function anim(ts) { if (!t0) t0 = ts; var k = Math.min((ts - t0) / 800, 1); sv.textContent = Math.round(from + (total - from) * k); if (k < 1) requestAnimationFrame(anim); }
     if (reduce) sv.textContent = total; else { requestAnimationFrame(anim); setTimeout(function () { sv.textContent = total; }, 1000); }
-    var lv = level(total), tag = $("#levelTag"); tag.textContent = lv[0]; tag.style.color = lv[1];
-    $("#exJob").textContent = ex.job;
+    var lv = level(total), tag = q("#levelTag"); tag.textContent = lv[0]; tag.style.color = lv[1];
+    q("#exJob").textContent = "Example: " + ex.job;
   }
-  $$("[data-ex]").forEach(function (b) { b.addEventListener("click", function () { showEx(+b.getAttribute("data-ex")); }); });
-  var scoreShown = false;
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (en, obs) {
-      if (en[0].isIntersecting && !scoreShown) { scoreShown = true; showEx(0); obs.disconnect(); }
-    }, { threshold: 0.3 }).observe($("#score"));
-  } else showEx(0);
+  qa("[data-ex]").forEach(function (b) { b.addEventListener("click", function () { showEx(+b.getAttribute("data-ex")); }); });
+  showEx(0);
 })();
 </script>
 </body>
