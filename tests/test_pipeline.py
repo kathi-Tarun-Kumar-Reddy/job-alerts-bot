@@ -192,7 +192,6 @@ class HealthTests(unittest.TestCase):
 
     def test_daily_summary_once_per_day(self):
         config = make_config()
-        config["reminders"]["naukri_refresh"]["enabled"] = False    # covered in test_hardening
         evening = datetime(2026, 12, 10, 16, 0, tzinfo=timezone.utc)   # 21:30 IST
         state = {"a": {"discovered_at": "2026-12-10T05:00:00+00:00", "priority": "HIGH",
                        "notified_at": "2026-12-10T05:01:00+00:00"},

@@ -506,36 +506,6 @@ class HealthReportTests(unittest.TestCase):
         self.assertNotIn("Secret role", json.dumps(snap))
 
 
-class NaukriReminderTests(unittest.TestCase):
-    IST = timezone(timedelta(hours=5, minutes=30))
-
-    def at(self, y, m, d, h):
-        return datetime(y, m, d, h, 0, tzinfo=self.IST)
-
-    def test_sent_once_per_day_after_hour(self):
-        c, bot = make_config(), {}
-        self.assertIsNone(pipeline_health.naukri_reminder(bot, c, self.at(2026, 12, 11, 8)), "before 9 AM")
-        client = FakeTelegram()
-        pipeline_health.run(c, {}, bot, client, dry_run=False, now=self.at(2026, 12, 11, 9))
-        reminders = [m for m in client.sent if "Your Naukri morning routine" in m["text"]]
-        self.assertEqual(len(reminders), 1)
-        button = reminders[0]["reply_markup"]["inline_keyboard"][0][0]
-        self.assertEqual(button["url"], "https://www.naukri.com/mnjuser/profile")
-        self.assertNotIn("re-upload", reminders[0]["text"], "Friday: no resume reminder")
-        client.sent.clear()
-        pipeline_health.run(c, {}, bot, client, dry_run=False, now=self.at(2026, 12, 11, 15))
-        self.assertFalse([m for m in client.sent if "Your Naukri morning routine" in m["text"]], "only once a day")
-
-    def test_monday_adds_resume_upload(self):
-        text, _ = pipeline_health.naukri_reminder({}, make_config(), self.at(2026, 12, 14, 10))
-        self.assertIn("re-upload your latest resume", text)
-
-    def test_disabled(self):
-        c = make_config()
-        c["reminders"]["naukri_refresh"]["enabled"] = False
-        self.assertIsNone(pipeline_health.naukri_reminder({}, c, self.at(2026, 12, 14, 10)))
-
-
 class DashboardTests(unittest.TestCase):
     def state(self):
         return {
@@ -692,31 +662,12 @@ class ProgressReportTests(unittest.TestCase):
 
     def test_sent_once_through_health_run(self):
         c = make_config()
-        c["reminders"]["naukri_refresh"]["enabled"] = False
         c["notifications"]["daily_summary"]["enabled"] = False
         bot, client = {}, FakeTelegram()
         sunday = datetime(2026, 12, 13, 19, 30, tzinfo=self.IST)
         pipeline_health.run(c, {}, bot, client, dry_run=False, now=sunday)
         pipeline_health.run(c, {}, bot, client, dry_run=False, now=sunday + timedelta(hours=1))
         self.assertEqual(sum("Fortnightly job report" in m["text"] for m in client.sent), 1)
-
-
-class SetupReminderTests(unittest.TestCase):
-    def test_pending_setup_until_email_configured(self):
-        at = datetime(2026, 12, 11, 9, 5, tzinfo=timezone(timedelta(hours=5, minutes=30)))
-        bot = {"source_health": {"email_alerts": {"status": "NOT_CONFIGURED"}}}
-        text, _ = pipeline_health.naukri_reminder(bot, make_config(), at)
-        self.assertIn("From your own job bot", text)
-        self.assertIn("Optional: get Naukri and LinkedIn jobs too", text)
-        self.assertIn("walk-in", text)
-        self.assertIn("Hyderabad", text, "uses your city from my_settings.yml")
-        text, _ = pipeline_health.naukri_reminder(bot, make_config(), at + timedelta(days=1))
-        self.assertNotIn("Optional: get Naukri", text, "the email tip is weekly, not daily")
-        text, _ = pipeline_health.naukri_reminder(bot, make_config(), at + timedelta(days=7))
-        self.assertIn("Optional: get Naukri", text)
-        text, _ = pipeline_health.naukri_reminder({"source_health": {"email_alerts": {"status": "OK"}}},
-                                                  make_config(), at)
-        self.assertNotIn("Optional: get Naukri", text)
 
 
 # ==================================================================== config

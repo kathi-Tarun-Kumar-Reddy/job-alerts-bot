@@ -172,11 +172,15 @@ class SettingsTests(unittest.TestCase):
                                           allow_unknown_experience=True)
         self.assertIn("intern", c["roles"]["excluded_titles"], "unknown experience is not treated as a fresher")
 
+    def test_old_naukri_reminder_line_is_ignored(self):
+        c = config_for(naukri_reminder=True)      # copies made before it was removed still work
+        self.assertNotIn("naukri_reminder", c["settings"])
+        self.assertNotIn("reminders", c)
+
     def test_switches_map_to_engine_settings(self):
-        c = config_for(walk_in_alerts=False, naukri_reminder=False, daily_summary=False, fortnightly_report=False,
+        c = config_for(walk_in_alerts=False, daily_summary=False, fortnightly_report=False,
                        remote_jobs=False, other_indian_cities=False, walk_in_other_cities=True)
         self.assertFalse(c["walk_in"]["enabled"])
-        self.assertFalse(c["reminders"]["naukri_refresh"]["enabled"])
         self.assertFalse(c["notifications"]["daily_summary"]["enabled"])
         self.assertFalse(c["reports"]["fortnightly"]["enabled"])
         self.assertFalse(c["locations"]["allow_remote_india"])

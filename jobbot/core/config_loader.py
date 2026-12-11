@@ -96,12 +96,6 @@ DEFAULTS = {
         "max_digest_jobs": 10,
         "send_interval_seconds": 1,
     },
-    # Daily Telegram reminder to refresh the Naukri profile yourself (the bot never logs
-    # in to Naukri), plus a weekly reminder to re-upload the resume.
-    "reminders": {
-        "naukri_refresh": {"enabled": True, "hour_ist": 9, "resume_upload_weekday": "Monday",
-                           "profile_url": "https://www.naukri.com/mnjuser/profile"},
-    },
     # Walk-in / hiring-drive jobs in these locations are always alerted individually
     # (never in the digest), right after urgent alerts. Role filters still apply.
     # Progress report to Telegram every interval_days on the given weekday/hour (IST).
@@ -210,12 +204,6 @@ def validate(config):
              "notifications.review_delivery must be digest, individual or off")
     _require(1 <= n["max_digest_jobs"] <= 20, "max_digest_jobs must be 1..20")
     _require(0 <= n["send_interval_seconds"] <= 5, "send_interval_seconds must be 0..5")
-
-    r = config["reminders"]["naukri_refresh"]
-    _require(0 <= r["hour_ist"] <= 23, "reminders.naukri_refresh.hour_ist must be 0..23")
-    _require(r["resume_upload_weekday"] in WEEKDAYS + ("",),
-             "reminders.naukri_refresh.resume_upload_weekday must be a weekday name or empty")
-    _require(str(r["profile_url"]).startswith("https://"), "reminders.naukri_refresh.profile_url must be https")
 
     fr = config["reports"]["fortnightly"]
     _require(fr["weekday"] in WEEKDAYS, "reports.fortnightly.weekday must be a weekday name")

@@ -82,7 +82,6 @@ other_indian_cities: yes
 | My resume doesn't state my experience | `experience_years: 3.5` (your number) |
 | Experience read from my resume | `experience_years: auto` |
 | Skip contract jobs | `exclude_title_keywords: [contract]` |
-| No Naukri reminder (I don't use Naukri) | `naukri_reminder: no` |
 
 ### Simple rules
 
@@ -124,7 +123,6 @@ The bot forgives small slips such as `Bangalore` for Bengaluru, `4 years` for 4,
 | `include_senior_roles` | Also Manager, Architect and Principal titles |
 | `include_internships` | Also internships and trainee roles (automatic for freshers) |
 | `walk_in_alerts` / `walk_in_other_cities` | Walk-in drive alerts in your cities / in other cities too |
-| `naukri_reminder` | 9 AM Naukri morning routine with a tip of the day (from Naukri's own advice) and a suggested headline |
 | `daily_summary` / `fortnightly_report` | 9 PM summary / report every second Sunday |
 
 </details>

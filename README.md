@@ -14,8 +14,6 @@ resume and sends you the good ones, newest first.
 - **Explains every match:** a score out of 100, the skills you have and the skills you're missing.
 - **Tracks your search:** Save / Applied / Not interested buttons, an auto-updated
   `DASHBOARD.md`, walk-in drive alerts, a daily summary and a report every two weeks.
-- **Naukri morning routine:** a 9 AM checklist with a tip of the day taken from Naukri's own
-  advice (with the source link) and a suggested headline built from your resume.
 - **Never silently stops:** warns you on Telegram if hourly runs were missed, with optional
   free backup timer and dead-man's switch (see the setup guide).
 - **Never applies for you,** never logs in to job portals and never sends your details anywhere.

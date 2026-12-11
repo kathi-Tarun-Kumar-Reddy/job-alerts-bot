@@ -92,10 +92,6 @@ walk_in_alerts: yes
 # ...and walk-in drives in other cities too
 walk_in_other_cities: no
 
-# 9 AM reminder to refresh your Naukri profile (keeps you visible to recruiters).
-# Say no if you don't use Naukri.
-naukri_reminder: yes
-
 # 9 PM summary of the day
 daily_summary: yes
 

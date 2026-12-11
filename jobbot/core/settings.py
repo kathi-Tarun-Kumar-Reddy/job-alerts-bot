@@ -30,10 +30,11 @@ DEFAULT_SETTINGS = {
     "include_internships": False,
     "walk_in_alerts": True,
     "walk_in_other_cities": False,
-    "naukri_reminder": True,
     "daily_summary": True,
     "fortnightly_report": True,
 }
+# Settings that older copies may still have; accepted and ignored so they never break a run.
+RETIRED_SETTINGS = {"naukri_reminder"}
 _BOOLEANS = [k for k, v in DEFAULT_SETTINGS.items() if isinstance(v, bool)]
 _LISTS = ["target_roles", "extra_title_keywords", "exclude_title_keywords"]
 
@@ -126,6 +127,7 @@ def validate_settings(raw):
     if not isinstance(raw, dict):
         raise SettingsError("my_settings.yml must contain lines like  preferred_city: Hyderabad")
     raw = {k.strip().lower() if isinstance(k, str) else k: v for k, v in raw.items()}
+    raw = {k: v for k, v in raw.items() if k not in RETIRED_SETTINGS}
     unknown = sorted(k for k in raw if k not in DEFAULT_SETTINGS and not str(k).startswith("_"))
     if unknown:
         hints = []
@@ -274,7 +276,6 @@ def apply_settings(config, settings, profile_years=None, allow_unknown_experienc
     config["walk_in"]["enabled"] = settings["walk_in_alerts"]
     config["walk_in"]["notify_locations"] = ["PREFERRED_CITY"] + (
         ["INDIA_CITY", "INDIA", "REMOTE_INDIA"] if settings["walk_in_other_cities"] else [])
-    config["reminders"]["naukri_refresh"]["enabled"] = settings["naukri_reminder"]
     config["notifications"]["daily_summary"]["enabled"] = settings["daily_summary"]
     config["reports"]["fortnightly"]["enabled"] = settings["fortnightly_report"]
     config["settings"] = settings

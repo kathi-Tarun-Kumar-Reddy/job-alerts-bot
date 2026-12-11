@@ -197,13 +197,6 @@
     },
     "incident_alert_cooldown_hours": 12
   },
-  "reminders": {
-    "naukri_refresh": {
-      "hour_ist": 9,
-      "resume_upload_weekday": "Monday",
-      "profile_url": "https://www.naukri.com/mnjuser/profile"
-    }
-  },
   "reports": {
     "fortnightly": {
       "weekday": "Sunday",

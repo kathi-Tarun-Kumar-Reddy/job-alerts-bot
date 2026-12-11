@@ -177,7 +177,3 @@ def role_rules(job_types, extra_keywords=(), exclude_keywords=(), include_senior
 
 def target_roles(job_types):
     return [r for t in job_types for r in PRESETS[t]["target_roles"]]
-
-
-def alert_keywords(job_types):
-    return "; ".join(PRESETS[t]["alert_keywords"] for t in job_types)

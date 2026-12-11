@@ -15,7 +15,6 @@ from jobbot.tracking import application_tracker as tracker
 from jobbot.core import state_store
 from jobbot.core.config_loader import load_config
 from jobbot.matching.freshness import iso_now, parse_timestamp
-from jobbot.matching.role_presets import alert_keywords
 from jobbot.telegram.telegram_notifier import TelegramClient, TelegramError, esc, format_time
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
@@ -190,56 +189,6 @@ def build_health_report(state, apps, bot_state, health_file=None):
     return "\n".join(lines)
 
 
-def _load_profile():
-    from jobbot.core import settings as user_settings
-    return state_store.load_json(user_settings.PROFILE_FILE, {})
-
-
-def naukri_reminder(bot_state, config, now=None, state=None, profile=None):
-    """(text, keyboard) once a day at/after hour_ist, else None. The bot never logs in to
-    Naukri: this only reminds you to refresh the profile yourself, with one tip a day on
-    what helps recruiters find you (see naukri_tips)."""
-    cfg = config["reminders"]["naukri_refresh"]
-    local = (now or datetime.now(timezone.utc)).astimezone(IST)
-    if not cfg["enabled"] or local.hour < cfg["hour_ist"] \
-            or bot_state.get("last_naukri_reminder_date") == local.date().isoformat():
-        return None
-    resume_day = local.strftime("%A") == cfg["resume_upload_weekday"]
-    from jobbot.tracking import naukri_tips
-    profile = _load_profile() if profile is None else profile
-    title, body, source = naukri_tips.tip_of_the_day(profile, state or {}, config["locations"].get("preferred_city"),
-                                                     now)
-    lines = ["<b>⏰ Your Naukri morning routine (about 5 minutes)</b>",
-             "<i>From your own job bot. Don't use Naukri? Set naukri_reminder: no in config/my_settings.yml.</i>",
-             "",
-             "1. Open your Naukri profile (button below).",
-             "2. Edit any field, for example your resume headline, and <b>Save</b>.",
-             "   That updates <i>Profile last updated</i> to today.",
-             "3. Reply to any recruiter messages from yesterday.",
-             "", f"💡 <b>Naukri tip of the day: {esc(title)}</b>", esc(body),
-             f'<a href="{esc(source)}">Source</a>']
-    if resume_day:
-        lines += ["", f"📄 <b>It's {local.strftime('%A')}: re-upload your latest resume</b> "
-                      "(Quick links → Resume → Update)."]
-    email = bot_state.get("source_health", {}).get("email_alerts", {}).get("status")
-    last_tip = bot_state.get("last_email_tip_date")
-    tip_due = not last_tip or (local.date() - datetime.fromisoformat(last_tip).date()).days >= 7
-    if email in (None, "NOT_CONFIGURED") and tip_due:
-        bot_state["last_email_tip_date"] = local.date().isoformat()
-        mine = config.get("settings") or {}
-        roles = alert_keywords(mine.get("job_types") or ["devops_cloud"])
-        city = config["locations"]["preferred_city"] or "your city"
-        lines += ["", "📧 <b>Optional: get Naukri and LinkedIn jobs too</b> (this tip repeats weekly until done):",
-                  f"1. Naukri: create job alerts for {esc(roles)} in {esc(city)}, email delivery, "
-                  "plus a <b>walk-in</b> job alert.",
-                  f"2. LinkedIn: Jobs → search the same roles in {esc(city)} → Set alert → email.",
-                  "3. Gmail: Google Account → Security → 2-Step Verification → App passwords → create one.",
-                  "4. GitHub → Settings → Secrets → Actions: add <code>IMAP_USER</code> (your Gmail address) "
-                  "and <code>IMAP_PASSWORD</code> (the app password)."]
-    keyboard = {"inline_keyboard": [[{"text": "🔄 Open Naukri profile", "url": cfg["profile_url"]}]]}
-    return "\n".join(lines), keyboard
-
-
 ACTIVE_SLOTS_IST = set(range(7, 24)) | {0}      # hourly runs at hh:30 IST, 07:30 ... 00:30
 
 
@@ -283,10 +232,6 @@ def run(config, state, bot_state, client, dry_run, now=None, apps=None):
     missed = missed_runs_message(bot_state, now)
     if missed:
         sent.append((missed, None))
-    reminder = naukri_reminder(bot_state, config, now, state=state)
-    if reminder:
-        sent.append(reminder)
-        bot_state["last_naukri_reminder_date"] = today
     for message, keyboard in sent:
         if dry_run or not client.configured:
             log.info("Would send:\n%s", message)
