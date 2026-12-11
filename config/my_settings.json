@@ -1,7 +1,7 @@
 {
   "_help": "Edit the values below, then commit. Full explanation of every option: SETUP_GUIDE.md, step 3.",
 
-  "_city_help": "ONE city only, e.g. \"Hyderabad\". other_indian_cities: true adds jobs from all other Indian cities.",
+  "_city_help": "One city, e.g. \"Hyderabad\", or up to 5: [\"Hyderabad\", \"Bengaluru\", \"Chennai\"]. other_indian_cities: false = only these cities (plus remote if remote_jobs is true).",
   "preferred_city": "Bengaluru",
   "other_indian_cities": true,
   "remote_jobs": true,

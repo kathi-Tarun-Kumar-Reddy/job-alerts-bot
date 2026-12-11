@@ -132,7 +132,8 @@ def extract_cities(text):
 def _configured_city():
     try:
         from jobbot.core.config_loader import get_config   # lazy: avoids an import cycle
-        return get_config()["locations"]["preferred_city"]
+        locations = get_config()["locations"]
+        return locations.get("preferred_cities") or locations["preferred_city"]
     except Exception:          # no configuration available (e.g. a stand-alone tool)
         return None
 
@@ -141,7 +142,8 @@ def classify_location(text, india_source=False, preferred_city=None):
     """Classify a location string.
 
     india_source=True means the posting came from an India-only job board, so a bare
-    "Remote" means remote within India. preferred_city defaults to the configured city.
+    "Remote" means remote within India. preferred_city (one city or a list) defaults to
+    the configured city or cities.
     """
     raw = (text or "").strip()
     lower = raw.lower()
@@ -161,7 +163,8 @@ def classify_location(text, india_source=False, preferred_city=None):
 
     if cities:
         preferred = preferred_city or _configured_city()
-        status = PREFERRED_CITY if preferred in cities else INDIA_CITY
+        preferred = [preferred] if isinstance(preferred, str) else (preferred or [])
+        status = PREFERRED_CITY if any(c in cities for c in preferred) else INDIA_CITY
         label = ", ".join(cities)
         if remote:
             label += " (remote/hybrid mentioned)"

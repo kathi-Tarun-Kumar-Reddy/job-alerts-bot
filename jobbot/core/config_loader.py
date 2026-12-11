@@ -31,6 +31,7 @@ DEFAULTS = {
               "score_strong": "", "score_medium": "", "score_negative": ""},
     "locations": {
         "preferred_city": "",
+        "preferred_cities": [],
         "allow_other_indian_cities": True,
         "allow_remote_india": True,
         "unknown_location_policy": "review",

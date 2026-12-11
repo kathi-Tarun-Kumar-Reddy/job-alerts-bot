@@ -39,12 +39,16 @@ def role_allowed(job, config=None):
 
 
 # ------------------------------------------------------------- location
+def _preferred(locations):
+    return locations.get("preferred_cities") or locations.get("preferred_city")
+
+
 def job_location(job, config=None):
     """Classify the job's location (cached on the job dict)."""
     if "location_info" not in job:
         india_source = job.get("source", "").lower() in ("naukri", "naukri email alert")
         job["location_info"] = classify_location(job.get("location", ""), india_source=india_source,
-                                                 preferred_city=_cfg(config)["locations"]["preferred_city"])
+                                                 preferred_city=_preferred(_cfg(config)["locations"]))
     return job["location_info"]
 
 

@@ -46,9 +46,10 @@ class SettingsTests(unittest.TestCase):
     def test_mistakes_are_explained(self):
         cases = [
             (mine(preferred_city="Atlantis"), "not a known Indian city"),
-            (mine(preferred_city="Hyderabad, Pune, Chennai"), "only one city"),
-            (mine(preferred_city=["Hyderabad", "Pune"]), "only one city"),
             (mine(preferred_city=""), "preferred_city is empty"),
+            (mine(preferred_city=["Hyderabad", "Atlantis"]), "'Atlantis' is not a known Indian city"),
+            (mine(preferred_city=["Hyderabad", "Pune", "Chennai", "Mumbai", "Kochi", "Noida"]), "maximum is 5"),
+            (mine(preferred_city=7), "must be a city name or a list"),
             (mine(job_types=["astronaut"]), "job_types must list"),
             (mine(job_types=[]), "job_types must list"),
             (mine(experience_years=-1), "experience_years"),
@@ -114,6 +115,20 @@ class PreferredCityTests(unittest.TestCase):
         job = {"title": "DevOps Engineer", "location": "Chennai"}
         self.assertEqual(job_filters.job_location(job, config_for(preferred_city="Chennai"))["status"],
                          "PREFERRED_CITY")
+
+    def test_several_preferred_cities(self):
+        for value in (["Hyderabad", "Bangalore", "Chennai"], "Hyderabad, Bangalore, Chennai"):
+            s = settings.validate_settings(mine(preferred_city=value))
+            self.assertEqual(s["preferred_cities"], ["Hyderabad", "Bengaluru", "Chennai"])
+            self.assertEqual(s["preferred_city"], "Hyderabad, Bengaluru, Chennai")
+        cfg = config_for(preferred_city=["Hyderabad", "Bangalore", "Chennai"], other_indian_cities=False)
+        for city in ("Hyderabad", "Bengaluru, Karnataka", "Chennai, India"):
+            job = {"title": "DevOps Engineer", "location": city}
+            self.assertEqual(job_filters.job_location(job, cfg)["status"], "PREFERRED_CITY", city)
+            self.assertTrue(job_filters.location_allowed({"location": city}, cfg), city)
+        self.assertFalse(job_filters.location_allowed({"location": "Pune"}, cfg))
+        self.assertEqual(location_utils.classify_location("Chennai", preferred_city=["Pune", "Chennai"])["status"],
+                         location_utils.PREFERRED_CITY)
 
     def test_other_cities_can_be_excluded(self):
         cfg = config_for(preferred_city="Pune", other_indian_cities=False)

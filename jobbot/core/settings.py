@@ -46,6 +46,37 @@ def _canonical_city(name):
     return None
 
 
+MAX_CITIES = 5
+_CITY_TIP = ('Examples: "preferred_city": "Hyderabad" or "preferred_city": ["Hyderabad", "Bengaluru", "Chennai"] '
+             f'(up to {MAX_CITIES} cities). To get jobs from every Indian city, keep your own city(s) here '
+             'and set "other_indian_cities": true.')
+
+
+def _preferred_cities(value, known):
+    """One city, a list of cities, or "A, B, C" -> canonical city names."""
+    if isinstance(value, str):
+        names = [n for n in (part.strip() for part in value.replace(";", ",").split(",")) if n]
+    elif isinstance(value, list) and all(isinstance(n, str) for n in value):
+        names = [n.strip() for n in value if n.strip()]
+    else:
+        raise SettingsError("preferred_city must be a city name or a list of city names. " + _CITY_TIP)
+    if not names:
+        raise SettingsError("preferred_city is empty. " + _CITY_TIP)
+    cities, unknown = [], []
+    for name in names:
+        city = _canonical_city(name)
+        if not city:
+            unknown.append(name)
+        elif city not in cities:
+            cities.append(city)
+    if unknown:
+        raise SettingsError(f"preferred_city: {', '.join(repr(u) for u in unknown)} is not a known Indian city. "
+                            "Known cities: " + ", ".join(known) + ". " + _CITY_TIP)
+    if len(cities) > MAX_CITIES:
+        raise SettingsError(f"preferred_city lists {len(cities)} cities; the maximum is {MAX_CITIES}. " + _CITY_TIP)
+    return cities
+
+
 def validate_settings(raw):
     from jobbot.matching.role_presets import PRESETS
     from jobbot.matching.location_utils import CITIES
@@ -56,19 +87,9 @@ def validate_settings(raw):
         raise SettingsError(f"Unknown setting(s) in my_settings.json: {', '.join(unknown)}")
     s = {**DEFAULT_SETTINGS, **{k: v for k, v in raw.items() if not k.startswith("_")}}
 
-    raw_city = s["preferred_city"]
-    one_city_tip = ('Put ONE city in preferred_city, for example "preferred_city": "Hyderabad". '
-                    'To also get jobs from every other Indian city, set "other_indian_cities": true.')
-    if isinstance(raw_city, list) or (isinstance(raw_city, str) and ("," in raw_city or ";" in raw_city)):
-        raise SettingsError("preferred_city takes only one city, but more than one was given. " + one_city_tip)
-    if not isinstance(raw_city, str) or not raw_city.strip():
-        raise SettingsError("preferred_city is empty. " + one_city_tip)
-    city = _canonical_city(raw_city)
-    if not city:
-        raise SettingsError(
-            f"preferred_city {raw_city!r} is not a known Indian city. Pick ONE of these: "
-            + ", ".join(CITIES) + ". " + one_city_tip)
-    s["preferred_city"] = city
+    cities = _preferred_cities(s["preferred_city"], CITIES)
+    s["preferred_cities"] = cities
+    s["preferred_city"] = ", ".join(cities)
 
     types = s["job_types"]
     if not isinstance(types, list) or not types or any(t not in PRESETS for t in types):
@@ -134,6 +155,7 @@ def apply_settings(config, settings, profile_years=None, allow_unknown_experienc
                                  settings["exclude_title_keywords"], settings["include_senior_roles"],
                                  settings["include_internships"] or (known and years < 1))
     config["locations"].update(preferred_city=settings["preferred_city"],
+                               preferred_cities=settings["preferred_cities"],
                                allow_other_indian_cities=settings["other_indian_cities"],
                                allow_remote_india=settings["remote_jobs"])
     config["walk_in"]["enabled"] = settings["walk_in_alerts"]
