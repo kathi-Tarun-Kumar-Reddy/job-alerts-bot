@@ -73,7 +73,7 @@ Open `config/my_settings.json` and click the ✏️ (edit) button. Change the va
 
 | Setting | What it does | Example |
 |---|---|---|
-| `preferred_city` | Your main city. Jobs there are shown first. | `"Pune"`, `"Hyderabad"`, `"Chennai"`, `"Bengaluru"` (spelling variants such as `"Bangalore"` also work) |
+| `preferred_city` | Your main city, **one city only**. Jobs there are shown first. | `"Pune"`, `"Hyderabad"`, `"Chennai"`, `"Bengaluru"` (spelling variants such as `"Bangalore"` also work) |
 | `other_indian_cities` | Also show jobs in other Indian cities | `true` / `false` |
 | `remote_jobs` | Also show remote jobs in India | `true` / `false` |
 | `job_types` | One or more job families (list below) | `["software"]` or `["data", "ml_ai"]` |
@@ -224,7 +224,8 @@ The bot only **reads** those alert emails. It never sends, deletes or changes an
 | "This repository is public" | Settings → General → Danger Zone → **Change visibility** → Private |
 | "No resume found" / "Very little text could be read" | Upload a text-based PDF, a .docx or a .txt to `resume/`, or use the `RESUME_TEXT` secret |
 | "Your resume does not state your total experience" | Set `"experience_years": 4` (your number) in `config/my_settings.json` |
-| "is not a known Indian city" | Use a city from the list shown in the error message |
+| "is not a known Indian city" | Use **one** city from the list shown in the error message, not the whole list |
+| "preferred_city takes only one city" | Keep a single city, e.g. `"Hyderabad"`. To get jobs from all other cities as well, set `"other_indian_cities": true` |
 | Buttons don't respond | Taps are handled at the next hourly run. Check `TELEGRAM_AUTHORIZED_USER_ID`. |
 | "Permission denied" when saving state | Step 5: choose **Read and write permissions** |
 | Too many or too few alerts | Change `job_types`, `other_indian_cities`, `extra_title_keywords` or `exclude_title_keywords` |

@@ -46,6 +46,9 @@ class SettingsTests(unittest.TestCase):
     def test_mistakes_are_explained(self):
         cases = [
             (mine(preferred_city="Atlantis"), "not a known Indian city"),
+            (mine(preferred_city="Hyderabad, Pune, Chennai"), "only one city"),
+            (mine(preferred_city=["Hyderabad", "Pune"]), "only one city"),
+            (mine(preferred_city=""), "preferred_city is empty"),
             (mine(job_types=["astronaut"]), "job_types must list"),
             (mine(job_types=[]), "job_types must list"),
             (mine(experience_years=-1), "experience_years"),

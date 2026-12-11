@@ -56,10 +56,18 @@ def validate_settings(raw):
         raise SettingsError(f"Unknown setting(s) in my_settings.json: {', '.join(unknown)}")
     s = {**DEFAULT_SETTINGS, **{k: v for k, v in raw.items() if not k.startswith("_")}}
 
-    city = _canonical_city(s["preferred_city"])
+    raw_city = s["preferred_city"]
+    one_city_tip = ('Put ONE city in preferred_city, for example "preferred_city": "Hyderabad". '
+                    'To also get jobs from every other Indian city, set "other_indian_cities": true.')
+    if isinstance(raw_city, list) or (isinstance(raw_city, str) and ("," in raw_city or ";" in raw_city)):
+        raise SettingsError("preferred_city takes only one city, but more than one was given. " + one_city_tip)
+    if not isinstance(raw_city, str) or not raw_city.strip():
+        raise SettingsError("preferred_city is empty. " + one_city_tip)
+    city = _canonical_city(raw_city)
     if not city:
         raise SettingsError(
-            f"preferred_city {s['preferred_city']!r} is not a known Indian city. Use one of: " + ", ".join(CITIES))
+            f"preferred_city {raw_city!r} is not a known Indian city. Pick ONE of these: "
+            + ", ".join(CITIES) + ". " + one_city_tip)
     s["preferred_city"] = city
 
     types = s["job_types"]
