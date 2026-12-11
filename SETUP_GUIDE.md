@@ -4,6 +4,8 @@ This guide takes you from zero to job alerts on your phone in about **20 minutes
 You don't need to write any code. Everything runs on GitHub for free, so your laptop
 does not need to stay on.
 
+🌐 New here? See the [project page](https://kathi-tarun-kumar-reddy.github.io/job-alerts-bot/) for a quick overview.
+
 **What you need**
 - A free [GitHub](https://github.com) account
 - [Telegram](https://telegram.org) on your phone
