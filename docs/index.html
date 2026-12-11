@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Alerts Bot: India tech jobs on Telegram, matched to your resume</title>
+<meta name="description" content="Free, self-hosted job alerts for India. Upload your resume, pick your city, and get matching jobs on Telegram every hour. Runs on your own private GitHub. Never applies for you.">
+<meta name="referrer" content="no-referrer">
+<style>
+  :root{
+    --bg:#fbfaf7; --ink:#1c1b19; --muted:#5f5b54; --line:#e6e2da; --card:#ffffff;
+    --accent:#2f6f4f; --accent-ink:#ffffff; --soft:#eef5f0; --warn:#8a5a00;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#141513; --ink:#ecebe7; --muted:#a6a29a; --line:#2c2e2a; --card:#1b1d1a;
+           --accent:#7cc39b; --accent-ink:#0f1a13; --soft:#1d2a22; --warn:#e0b060; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
+  a{color:var(--accent)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{font-weight:700;text-decoration:none;color:var(--ink)}
+  nav a{margin-left:18px;color:var(--muted);text-decoration:none;font-size:15px}
+  nav a:hover{color:var(--ink)}
+  .hero{padding:72px 0 48px;text-align:center}
+  .label{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.02em;
+         background:var(--soft);color:var(--accent);border-radius:999px;padding:4px 12px}
+  h1{font-size:clamp(32px,5vw,52px);line-height:1.12;margin:18px auto 14px;max-width:820px;letter-spacing:-.02em}
+  .sub{font-size:19px;color:var(--muted);max-width:640px;margin:0 auto}
+  .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:24px 0}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--muted);background:var(--card)}
+  .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px}
+  .btn{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--line)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .btn.secondary{background:var(--card);color:var(--ink)}
+  .btn:focus-visible,.logo:focus-visible,nav a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  h2{font-size:28px;margin:0 0 8px;letter-spacing:-.01em}
+  .lead{color:var(--muted);margin:0 0 28px;max-width:680px}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card h3{margin:6px 0 6px;font-size:17px}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+  .num{font-size:13px;font-weight:700;color:var(--accent)}
+  .msg{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;white-space:pre-wrap;
+       background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0}
+  .two{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+  ul.ticks{list-style:none;padding:0;margin:0}
+  ul.ticks li{padding:8px 0;border-bottom:1px dashed var(--line)}
+  ul.ticks li:last-child{border-bottom:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--soft);color:var(--ink);border-radius:8px;padding:6px 12px;font-size:15px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:600}
+  details p{color:var(--muted);margin:10px 0 0}
+  .note{color:var(--warn);font-size:15px}
+  footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+  @media (max-width:560px){ nav a:not(.keep){display:none} .hero{padding-top:48px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#">🔔 Job Alerts Bot</a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+      <a class="keep" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <span class="label">100% free · runs on your own private GitHub</span>
+    <h1>New tech jobs in India, matched to your resume, on Telegram.</h1>
+    <p class="sub">Upload your resume and pick your city. Every hour the bot checks company career
+      pages, scores each new job against your resume and sends you the good ones. You apply yourself.</p>
+    <div class="pills">
+      <span class="pill">No sign-up</span>
+      <span class="pill">No coding</span>
+      <span class="pill">~20 min setup</span>
+      <span class="pill">Laptop can stay off</span>
+      <span class="pill">Never applies for you</span>
+    </div>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/generate">Use this template</a>
+      <a class="btn secondary" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/blob/main/SETUP_GUIDE.md">Read the setup guide</a>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="lead">Three steps, all in your browser. After that it runs by itself.</p>
+      <div class="grid">
+        <div class="card"><span class="num">01</span><h3>Make your private copy</h3>
+          <p>Click “Use this template” and choose <b>Private</b>. Your resume and job list stay in your own account.</p></div>
+        <div class="card"><span class="num">02</span><h3>Add resume and settings</h3>
+          <p>Upload your resume and edit one simple file: your cities and the job types you want. Every option is explained in it.</p></div>
+        <div class="card"><span class="num">03</span><h3>Connect Telegram</h3>
+          <p>Create a bot with @BotFather and paste two values into GitHub Secrets. Your first alerts arrive within minutes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>What you get</h2>
+      <p class="lead">Fewer, better alerts, each with a reason.</p>
+      <div class="two">
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <div class="card"><h3>🎯 Match score</h3><p>Out of 100: skills, role, experience, duties and location.</p></div>
+          <div class="card"><h3>🧩 Skill gaps</h3><p>The skills you have and the ones the job wants that you're missing.</p></div>
+          <div class="card"><h3>🚨 Urgent alerts</h3><p>Strong matches posted in the last hour come first.</p></div>
+          <div class="card"><h3>🚶 Walk-in drives</h3><p>Walk-ins in your cities, always sent on their own.</p></div>
+          <div class="card"><h3>📋 Tracker</h3><p>Save, Applied and Not interested buttons, plus an auto-updated dashboard.</p></div>
+          <div class="card"><h3>☀️ Naukri routine</h3><p>A 9 AM checklist with a tip of the day from Naukri's own advice.</p></div>
+        </div>
+<pre class="msg">🔥 HIGH MATCH · 86/100
+Backend Engineer
+📍 Bengaluru · posted 40 min ago
+
+✅ You have: Java, Spring Boot, SQL, AWS
+➕ Missing: Kafka
+
+[🚀 Apply now] [⭐ Save] [📋 Details]
+[✅ Mark as applied] [❌ Not interested]</pre>
+      </div>
+      <p class="lead" style="margin-top:20px">An example of what an alert looks like (made-up job).</p>
+    </div>
+  </section>
+
+  <section id="where">
+    <div class="wrap">
+      <h2>Where the jobs come from</h2>
+      <p class="lead">Only companies' own public job boards, checked to hire in India, plus your own
+        job-alert emails if you want them.</p>
+      <div class="grid">
+        <div class="card"><span class="num">~76</span><h3>Company job boards</h3><p>Greenhouse, Lever, SmartRecruiters and Ashby boards of companies hiring in India.</p></div>
+        <div class="card"><span class="num">21</span><h3>Workday career sites</h3><p>Large employers, checked a few per run so their sites aren't overloaded.</p></div>
+        <div class="card"><span class="num">opt.</span><h3>Naukri &amp; LinkedIn</h3><p>Read from the alert emails they send you. The bot never visits those sites.</p></div>
+      </div>
+      <h3 style="margin:32px 0 12px">Job types you can choose</h3>
+      <div class="chips">
+        <span class="chip">DevOps / Cloud</span><span class="chip">Software</span><span class="chip">Data</span>
+        <span class="chip">ML / AI</span><span class="chip">QA / Testing</span><span class="chip">IT Support</span>
+        <span class="chip">Security</span><span class="chip">Internships &amp; freshers</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap two">
+      <div>
+        <h2>Private by design</h2>
+        <p class="lead">There is no server and no account with us. Everything runs in your own private repository.</p>
+      </div>
+      <ul class="ticks">
+        <li><b>Refuses to run in public.</b> If your copy is ever made public, the bot stops.</li>
+        <li><b>No personal details stored.</b> Name, email, phone and links are never saved; only skills and experience.</li>
+        <li><b>Secrets stay secret.</b> Tokens live in GitHub Secrets and are never printed.</li>
+        <li><b>Only you control it.</b> Telegram buttons work only for your own user ID.</li>
+        <li><b>Never applies for you.</b> No logins to job portals, no forms, nothing sent to employers.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <p class="lead">Short answers. The setup guide has the details.</p>
+      <details><summary>Is it really free?</summary>
+        <p>Telegram is free. GitHub gives private repositories 2,000 free Actions minutes a month on the Free plan,
+          and the bot normally uses less than that. Check GitHub's billing page for the current allowance.</p></details>
+      <details><summary>Does it apply to jobs for me?</summary>
+        <p>No, never. It finds and ranks jobs. You open each one and apply yourself on the employer's website.</p></details>
+      <details><summary>Do I need to know coding?</summary>
+        <p>No. You upload a file, edit a few lines in a settings file, and paste two values into GitHub. The bot
+          tells you on Telegram exactly what to fix if something is wrong.</p></details>
+      <details><summary>Does my laptop need to stay on?</summary>
+        <p>No. It runs on GitHub every hour from 7 AM to midnight India time.</p></details>
+      <details><summary>Which cities does it support?</summary>
+        <p>Any Indian city. Choose up to 5; jobs there come first, then remote and other cities if you want them.</p></details>
+      <details><summary>Does it cover every company?</summary>
+        <p class="note">No. It covers the job boards listed in its config plus your Naukri/LinkedIn alert emails.
+          Companies with their own custom career portals aren't included.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Open source · MIT licence · Not affiliated with any job site or employer.</span>
+    <span><a href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot">Source on GitHub</a> ·
+      <a href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/blob/main/SETUP_GUIDE.md">Setup guide</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
