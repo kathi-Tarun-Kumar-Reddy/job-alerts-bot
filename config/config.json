@@ -79,7 +79,16 @@
         "fivetran",
         "razorpaysoftwareprivatelimited",
         "pubmatic",
-        "sigmoid"
+        "sigmoid",
+        "zenoti",
+        "glance",
+        "jfrog",
+        "harnessinc",
+        "nasdaq",
+        "pingidentity",
+        "starburst",
+        "smartsheet",
+        "turing"
       ]
     },
     "lever": {
@@ -92,7 +101,9 @@
         "meesho",
         "paytm",
         "mindtickle",
-        "hevodata"
+        "hevodata",
+        "coupa",
+        "fampay"
       ]
     },
     "smartrecruiters": {
@@ -105,7 +116,10 @@
         "Sutherland",
         "Experian",
         "Continental",
-        "ValueLabs"
+        "ValueLabs",
+        "grab",
+        "wise",
+        "unacademy"
       ]
     },
     "ashby": {
@@ -117,7 +131,11 @@
         "signoz",
         "notion",
         "temporal",
-        "sarvam"
+        "sarvam",
+        "tekion",
+        "snowflake",
+        "gainsight",
+        "uipath"
       ]
     },
     "email_alerts": {

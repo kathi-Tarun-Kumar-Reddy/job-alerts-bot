@@ -1,6 +1,6 @@
 """Location extraction and normalisation for Indian job searches.
 
-Statuses, best first for the user: PREFERRED_CITY (the city in my_settings.json),
+Statuses, best first for the user: PREFERRED_CITY (the city in my_settings.yml),
 REMOTE_INDIA, INDIA_CITY (any other Indian city), INDIA (country only), UNKNOWN,
 FOREIGN. Never invents a location: if nothing recognisable is present the result
 is UNKNOWN, which is different from an explicitly foreign posting.

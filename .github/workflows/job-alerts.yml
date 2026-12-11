@@ -1,7 +1,17 @@
 name: "Job Alerts: hourly scan to Telegram (7 AM to midnight IST)"
 
 on:
+  # Nothing to start by hand: the bot runs by itself
+  #  - every hour (below), and
+  #  - a few minutes after you change your resume or settings (push).
+  # Adding or changing Telegram secrets is picked up by the next hourly run.
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "resume/**"
+      - "config/my_settings.yml"
+      - "config/my_settings.json"
   schedule:
     # Hourly from 07:00 to 00:00 India time (IST = UTC+5:30), 18 runs a day.
     # Cron is in UTC: minute 30 of hours 01-18 UTC = 07:00, 08:00 ... 00:00 IST.
@@ -20,15 +30,17 @@ concurrency:
 jobs:
   # Your resume profile and job history must never be public. The bot therefore
   # runs only in a PRIVATE repository; in a public one (like the original
-  # template) every run stops here, quietly.
+  # template) every run stops here, quietly. It also waits quietly until the
+  # Telegram secrets exist, so a half-finished setup does not show failures.
   privacy-check:
-    name: Run only in a private repository
+    name: Run only in a private repository with Telegram set up
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
       contents: read
     outputs:
       private: ${{ steps.visibility.outputs.private }}
+      telegram: ${{ steps.telegram.outputs.ready }}
     steps:
       - name: Check repository visibility
         id: visibility
@@ -41,10 +53,23 @@ jobs:
             echo "::notice::This repository is public, so the job bot does not run here. Make your copy private to use it (SETUP_GUIDE.md, step 1)."
           fi
 
+      - name: Check Telegram secrets
+        id: telegram
+        env:
+          HAS_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN != '' }}
+          HAS_CHAT: ${{ secrets.TELEGRAM_CHAT_ID != '' }}
+        run: |
+          if [ "$HAS_TOKEN" = "true" ] && [ "$HAS_CHAT" = "true" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Waiting for setup: add the TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID secrets (SETUP_GUIDE.md, step 4). The bot starts by itself at the next hourly run."
+          fi
+
   find-jobs:
     name: Scan career sites, score and send Telegram alerts
     needs: privacy-check
-    if: needs.privacy-check.outputs.private == 'true'
+    if: needs.privacy-check.outputs.private == 'true' && needs.privacy-check.outputs.telegram == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -77,25 +102,38 @@ jobs:
           key: bot-state-${{ github.run_id }}
           restore-keys: bot-state-
 
+      # A problem with your resume or settings is sent to Telegram once, with the
+      # fix; the rest of the run is then skipped (not failed) until you fix it.
       - name: Build your profile from your resume (only when it changed)
+        id: profile
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           RESUME_TEXT: ${{ secrets.RESUME_TEXT }}
         run: |
-          python -m pip install --quiet pypdf==7.3.1
-          python -m jobbot.profile.build_profile
+          python -m pip install --quiet pyyaml==6.0.2 pypdf==7.3.1
+          code=0
+          python -m jobbot.profile.build_profile || code=$?
+          if [ "$code" = "3" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Setup problem (details above and on Telegram). Fix it and commit; the bot retries by itself."
+          elif [ "$code" = "0" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            exit "$code"
+          fi
 
       - name: Validate code and configuration
+        if: steps.profile.outputs.ready == 'true'
         run: |
           python -m compileall -q jobbot
           python -m json.tool config/config.json > /dev/null
           python -m json.tool config/candidate_profile.json > /dev/null
-          python -m json.tool config/my_settings.json > /dev/null
           python -m json.tool data/state_v2.json > /dev/null
           python -c "from jobbot.core import config_loader; config_loader.load_config(); print('config: VALID')"
 
       - name: Process Telegram buttons and commands
+        if: steps.profile.outputs.ready == 'true'
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -104,6 +142,7 @@ jobs:
         run: python -m jobbot.telegram.telegram_bot
 
       - name: Discover new jobs
+        if: steps.profile.outputs.ready == 'true'
         id: check
         env:
           IMAP_USER: ${{ secrets.IMAP_USER }}
@@ -130,7 +169,7 @@ jobs:
         run: python -m jobbot.job_agent
 
       - name: Source health and daily summary
-        if: always()
+        if: always() && steps.profile.outputs.ready == 'true'
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -229,7 +268,7 @@ jobs:
           from datetime import datetime, timezone
 
           message = (
-              "DEVOPS JOB ALERTS: RUN FAILED\n\n"
+              "JOB ALERTS: RUN FAILED\n\n"
               "Status: PIPELINE FAILED\n"
               f"Run: #{os.environ['RUN_NUMBER']}\n"
               f"Time: {datetime.now(timezone.utc):%Y-%m-%d %H:%M UTC}\n\n"

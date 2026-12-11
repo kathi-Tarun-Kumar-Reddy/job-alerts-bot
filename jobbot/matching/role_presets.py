@@ -1,4 +1,4 @@
-"""Job families a user can pick in config/my_settings.json ("job_types").
+"""Job families a user can pick in config/my_settings.yml ("job_types").
 
 Each preset defines:
   title_patterns   regexes; a job title must match one of the selected presets

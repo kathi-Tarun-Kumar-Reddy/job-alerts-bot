@@ -1,9 +1,13 @@
-"""Build config/candidate_profile.json from your resume and my_settings.json.
+"""Build config/candidate_profile.json from your resume and my_settings.yml.
 
 Runs at the start of every scheduled run but rebuilds only when your resume or
 settings changed. Nothing is invented: skills are those named in your resume,
 experience is the figure your resume states (or experience_years from your
 settings), and personal details (name, email, phone, links) are never stored.
+
+If your resume or settings have a problem, the exact fix is sent to Telegram once
+(not every hour) and the command exits with SETUP_PROBLEM (3), so the scheduled run
+stops quietly instead of failing until you fix it.
 
 Usage
   python -m jobbot.profile.build_profile            rebuild if needed, then tell you on Telegram
@@ -18,7 +22,7 @@ import sys
 
 from jobbot.core import settings as user_settings
 from jobbot.core.settings import SettingsError, load_settings
-from jobbot.core.state_store import atomic_write_json
+from jobbot.core.state_store import atomic_write_json, load_bot_state, save_bot_state
 from jobbot.matching.freshness import iso_now
 from jobbot.matching.role_presets import PRESETS, target_roles
 from jobbot.matching.semantic_matcher import _COMPILED
@@ -28,6 +32,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(
 log = logging.getLogger("build-profile")
 
 PROFILE_VERSION = 1
+SETUP_PROBLEM = 3
 _EXPERIENCE = [
     re.compile(r"(\d{1,2}(?:\.\d{1,2})?)\s*\+?\s*(?:years?|yrs?)(?:\s*(?:and|&)?\s*(\d{1,2})\s*months?)?"
                r"\s+(?:of\s+)?(?:total\s+|overall\s+|professional\s+|industry\s+|relevant\s+|hands[- ]on\s+|it\s+)?"
@@ -94,20 +99,20 @@ def responsibilities_from_text(text, limit=25):
 
 def build(settings, text, source):
     years = settings["experience_years"]
-    years_source = "my_settings.json"
+    years_source = "my_settings.yml"
     if years is None:
         years = experience_from_text(text)
         years_source = "resume"
     if years is None:
         raise SettingsError("Your resume does not state your total experience (e.g. '4 years of experience'). "
-                            "Set experience_years in config/my_settings.json.")
+                            "Set experience_years in config/my_settings.yml.")
     primary, secondary = skills_from_text(text)
     if len(primary) + len(secondary) < 3:
         raise ResumeError("Fewer than 3 technical skills were recognised in your resume. Check that the file "
                           "is your resume and that it is text, not a scanned image.")
     return {
         "_note": "Generated from your resume by jobbot/profile/build_profile.py. Do not edit: change your "
-                 "resume or config/my_settings.json instead.",
+                 "resume or config/my_settings.yml instead.",
         "generated": {"version": PROFILE_VERSION, "from": source, "at": iso_now(),
                       "fingerprint": fingerprint(settings, text), "experience_from": years_source},
         "candidate": {"experience_years": years,
@@ -137,7 +142,7 @@ def summary(profile, settings):
         "🎯 Target roles: " + esc(", ".join(c["target_roles"][:8])),
         f"📄 Read from: {esc(profile['generated']['from'])}",
         "",
-        "Not right? Edit config/my_settings.json (or update your resume) and commit. "
+        "Not right? Edit config/my_settings.yml (or update your resume) and commit. "
         "The profile is rebuilt automatically on the next run.",
     ])
 
@@ -163,7 +168,11 @@ def main(argv=None, client=None):
         profile = build(settings, text, source)
     except (SettingsError, ResumeError) as exc:
         log.error("SETUP PROBLEM: %s", exc)
-        return 1
+        if args.preview:
+            return 1
+        _report_problem(str(exc), client)
+        return SETUP_PROBLEM
+    _report_problem(None, client)
     message = summary(profile, settings)
     log.info("Profile: %d skills, %s years, roles: %s", len(profile["technical_skills"]["primary"])
              + len(profile["technical_skills"]["secondary"]), profile["candidate"]["experience_years"],
@@ -175,6 +184,22 @@ def main(argv=None, client=None):
     if (client or _client()).configured:
         send_text(message, parse_mode="HTML", client=client)
     return 0
+
+
+def _report_problem(problem, client=None):
+    """Tell the user about a new setup problem once; remember it so the hourly run stays quiet."""
+    bot_state = load_bot_state()
+    if bot_state.get("last_setup_problem") == problem:
+        return
+    if problem:
+        from jobbot.telegram.telegram_notifier import esc, send_text
+        if (client or _client()).configured:
+            send_text("<b>⚠️ Your job bot needs one fix</b>\n\n" + esc(problem)
+                      + "\n\nFix it in your GitHub copy and click <b>Commit changes</b>. "
+                        "The bot checks again by itself within a few minutes. "
+                        "No job alerts are sent until this is fixed.", parse_mode="HTML", client=client)
+    bot_state["last_setup_problem"] = problem
+    save_bot_state(bot_state)
 
 
 def _client():

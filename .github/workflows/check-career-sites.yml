@@ -31,7 +31,9 @@ jobs:
           python-version: "3.11"
 
       - name: Validate employer boards (schema, India vacancies, relevant roles)
-        run: python -m jobbot.validate_boards
+        run: |
+          python -m pip install --quiet pyyaml==6.0.2
+          python -m jobbot.validate_boards
 
       - name: Check email-alert inbox (read-only)
         if: ${{ inputs.check_email }}

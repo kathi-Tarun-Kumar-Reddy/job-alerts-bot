@@ -2,7 +2,7 @@
 
 A free, self-hosted job finder for job seekers in India. Upload your resume, pick your
 city and the kinds of jobs you want, and connect a Telegram bot. Every hour it checks the
-career pages of about 58 companies hiring in India, scores each new opening against your
+career pages of about 76 companies hiring in India (many in Hyderabad and Bengaluru), scores each new opening against your
 resume and sends you the good ones, newest first.
 
 **➡️ Start here: [SETUP_GUIDE.md](SETUP_GUIDE.md)** (about 20 minutes, no coding).
@@ -18,8 +18,8 @@ resume and sends you the good ones, newest first.
 ## How it works
 
 ```
-resume/ + config/my_settings.json
-        │  (rebuilt automatically when either changes)
+resume/ + config/my_settings.yml
+        │  (a commit to either starts a run within minutes; the profile is rebuilt)
         ▼
 config/candidate_profile.json   ← your skills, experience and duty lines; no name, email or phone
         │
@@ -53,7 +53,7 @@ every hour, 7 AM–midnight IST (GitHub Actions)
 .
 ├── SETUP_GUIDE.md          step-by-step instructions for users
 ├── config/
-│   ├── my_settings.json        ← the one file you edit (city, job types, experience)
+│   ├── my_settings.yml         ← the one file you edit (city, job types, experience)
 │   └── config.json             engine settings: job boards, scoring, limits
 ├── resume/                 ← put your resume here (in your private copy)
 ├── data/                   job list and your application history (written by the bot)

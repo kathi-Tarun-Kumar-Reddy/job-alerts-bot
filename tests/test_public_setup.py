@@ -37,10 +37,10 @@ def config_for(**overrides):
     return config_loader.load_config(REPO / "config" / "config.json", settings=mine(**overrides))
 
 
-# ================================================================ my_settings.json
+# ================================================================= my_settings.yml
 class SettingsTests(unittest.TestCase):
     def test_template_settings_file_is_valid(self):
-        s = settings.load_settings(REPO / "config" / "my_settings.json")
+        s = settings.load_settings(REPO / "config" / "my_settings.yml")
         self.assertEqual(s["preferred_city"], "Bengaluru")
         self.assertIsNone(s["experience_years"], "template reads experience from the resume")
 
@@ -87,14 +87,58 @@ class SettingsTests(unittest.TestCase):
                 self.assertIn(tip, str(ctx.exception), text)
 
     def test_help_lines_match_what_is_accepted(self):
-        raw = json.loads((REPO / "config" / "my_settings.json").read_text(encoding="utf-8"))
+        text = (REPO / "config" / "my_settings.yml").read_text(encoding="utf-8")
+        help_text = " ".join(line for line in text.splitlines() if line.startswith("#"))
         states = {"Karnataka", "Kerala", "Maharashtra", "Tamil Nadu", "Telangana"}
         for city in sorted(set(location_utils.CITIES) - states):
-            self.assertIn(city, raw["_preferred_city"])
+            self.assertIn(city, help_text)
         for job_type in settings_presets():
-            self.assertIn(job_type, raw["_job_types"])
-        for key in settings.DEFAULT_SETTINGS:          # every setting has a help line above it
-            self.assertIn("_" + key, raw, key)
+            self.assertIn(job_type, help_text)
+        lines = text.splitlines()
+        for key in settings.DEFAULT_SETTINGS:          # every setting is present, with a comment above it
+            index = next(i for i, line in enumerate(lines) if line.startswith(key + ":"))
+            self.assertTrue(lines[index - 1].startswith("#"), key)
+
+    def test_yaml_settings_as_people_write_them(self):
+        text = ("# my settings\npreferred_city: [Hyderabad, Bangalore, Chennai]   # three cities\n"
+                "other_indian_cities: no\nremote_jobs: yes\njob_types: software, data\n"
+                "experience_years: 4 years\nexclude_title_keywords: [contract]\n")
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "my_settings.yml"
+            path.write_text(text, encoding="utf-8")
+            s = settings.load_settings(path)
+        self.assertEqual(s["preferred_cities"], ["Hyderabad", "Bengaluru", "Chennai"])
+        self.assertIs(s["other_indian_cities"], False)
+        self.assertEqual(s["job_types"], ["software", "data"])
+        self.assertEqual(s["experience_years"], 4)
+        self.assertEqual(s["exclude_title_keywords"], ["contract"])
+
+    def test_yaml_mistakes_point_to_the_line(self):
+        cases = [
+            ("preferred_city: [Hyderabad, Chennai\nremote_jobs: yes\n", "typing mistake near line"),
+            ("preferred_city: Pune\n\tremote_jobs: yes\n", "line 2 contains a Tab"),
+            ("preferred_city:\nremote_jobs: yes\n", "preferred_city has no value"),
+            ("preferred_city: \u201cPune\u201d\nremote_jobs: [yes\n", "curly quotes"),
+            ("", "is empty"),
+            ("preferred_city:Pune\n", "must contain lines like"),
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "my_settings.yml"
+            for text, message in cases:
+                path.write_text(text, encoding="utf-8")
+                with self.assertRaises(settings.SettingsError) as ctx:
+                    settings.load_settings(path)
+                self.assertIn(message, str(ctx.exception), repr(text))
+
+    def test_older_json_settings_still_work(self):
+        with tempfile.TemporaryDirectory() as d:
+            legacy = Path(d) / "my_settings.json"
+            legacy.write_text('{"preferred_city": "Pune"}', encoding="utf-8")
+            with patch.object(settings, "SETTINGS_FILE", Path(d) / "my_settings.yml"), \
+                    patch.object(settings, "LEGACY_SETTINGS_FILE", legacy), patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("MY_SETTINGS_FILE", None)
+                self.assertEqual(settings.settings_path(), legacy)
+                self.assertEqual(settings.load_settings(settings.settings_path())["preferred_city"], "Pune")
 
     def test_small_slips_are_accepted(self):
         s = settings.validate_settings(mine(remote_jobs="yes", walk_in_alerts="False", experience_years="4.5",
@@ -328,7 +372,7 @@ class ProfileBuilderTests(unittest.TestCase):
             build_profile.build(settings.validate_settings(mine()), "Lorem ipsum dolor sit amet " * 20, "x")
 
     def test_main_writes_once_and_reports_on_telegram(self):
-        with tempfile.TemporaryDirectory() as d:
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, {"BOT_STATE_FILE": str(Path(d) / "bot.json")}):
             out = Path(d) / "candidate_profile.json"
             resume_dir = Path(d) / "resume"
             resume_dir.mkdir()
@@ -347,9 +391,21 @@ class ProfileBuilderTests(unittest.TestCase):
                 self.assertFalse(out.exists(), "preview writes nothing")
                 self.assertEqual(len(client.sent), 2)
 
-    def test_setup_problem_returns_error_code(self):
-        with tempfile.TemporaryDirectory() as d, patch.object(resume_reader, "RESUME_DIR", Path(d)):
-            self.assertEqual(build_profile.main([], client=FakeTelegram()), 1)
+    def test_setup_problem_is_reported_once_then_cleared(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(resume_reader, "RESUME_DIR", Path(d)), \
+                patch.object(settings, "PROFILE_FILE", Path(d) / "candidate_profile.json"), \
+                patch.dict(os.environ, {"BOT_STATE_FILE": str(Path(d) / "bot.json")}):
+            client = FakeTelegram()
+            self.assertEqual(build_profile.main([], client=client), build_profile.SETUP_PROBLEM)
+            self.assertIn("needs one fix", client.sent[-1]["text"])
+            self.assertIn("No resume found", client.sent[-1]["text"])
+            self.assertEqual(build_profile.main([], client=client), build_profile.SETUP_PROBLEM)
+            self.assertEqual(len(client.sent), 1, "the same problem is not repeated every hour")
+            self.assertEqual(build_profile.main(["--preview"], client=client), 1)
+            (Path(d) / "resume.txt").write_text(SAMPLE_RESUME, encoding="utf-8")
+            self.assertEqual(build_profile.main([], client=client), 0)
+            self.assertIn("Your job-alert profile", client.sent[-1]["text"])
+            self.assertIsNone(json.loads((Path(d) / "bot.json").read_text(encoding="utf-8"))["last_setup_problem"])
 
 
 # ========================================================================= privacy
@@ -372,6 +428,19 @@ class PrivacyTests(unittest.TestCase):
             self.assertEqual(json.loads((REPO / "data" / name).read_text(encoding="utf-8")), {}, name)
         resumes = [p for p in (REPO / "resume").iterdir() if p.name.lower() != "readme.md"]
         self.assertEqual(resumes, [], "no resume in the template")
+
+    def test_bot_starts_by_itself(self):
+        wf = self.workflows["job-alerts.yml"]
+        triggers = wf[True] if True in wf else wf["on"]          # PyYAML reads "on" as True
+        self.assertIn("schedule", triggers)
+        self.assertIn("resume/**", triggers["push"]["paths"])
+        self.assertIn("config/my_settings.yml", triggers["push"]["paths"])
+        self.assertIn("telegram == 'true'", wf["jobs"]["find-jobs"]["if"])
+        steps = wf["jobs"]["find-jobs"]["steps"]
+        build = next(s for s in steps if s.get("id") == "profile")
+        self.assertIn("pyyaml", build["run"])
+        discover = next(s for s in steps if s.get("id") == "check")
+        self.assertIn("steps.profile.outputs.ready == 'true'", discover["if"])
 
     def test_profile_is_committed_by_the_hourly_run(self):
         steps = json.dumps(self.workflows["job-alerts.yml"]["jobs"]["find-jobs"]["steps"])

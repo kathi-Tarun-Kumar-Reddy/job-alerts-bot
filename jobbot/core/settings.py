@@ -1,4 +1,7 @@
-"""Your personal settings: config/my_settings.json (the one file every user edits).
+"""Your personal settings: config/my_settings.yml (the one file every user edits).
+
+The file is YAML so it can carry # comments that explain every choice. An older
+config/my_settings.json is still read when no .yml file exists.
 
 load_settings() validates the file and explains every mistake in plain words.
 apply_settings() turns it into the engine configuration (roles, city,
@@ -10,7 +13,8 @@ import math
 import os
 from pathlib import Path
 
-SETTINGS_FILE = Path(os.getenv("MY_SETTINGS_FILE", "config/my_settings.json"))
+SETTINGS_FILE = Path("config/my_settings.yml")
+LEGACY_SETTINGS_FILE = Path("config/my_settings.json")
 PROFILE_FILE = Path(os.getenv("CANDIDATE_PROFILE_FILE", "config/candidate_profile.json"))
 
 DEFAULT_SETTINGS = {
@@ -120,7 +124,7 @@ def validate_settings(raw):
     from jobbot.matching.role_presets import PRESETS
     from jobbot.matching.location_utils import CITIES
     if not isinstance(raw, dict):
-        raise SettingsError("my_settings.json must be a JSON object { ... }")
+        raise SettingsError("my_settings.yml must contain lines like  preferred_city: Hyderabad")
     raw = {k.strip().lower() if isinstance(k, str) else k: v for k, v in raw.items()}
     unknown = sorted(k for k in raw if k not in DEFAULT_SETTINGS and not str(k).startswith("_"))
     if unknown:
@@ -128,8 +132,8 @@ def validate_settings(raw):
         for k in unknown:
             close = difflib.get_close_matches(str(k), DEFAULT_SETTINGS, n=1)
             hints.append(f"{k!r} (did you mean {close[0]!r}?)" if close else repr(k))
-        raise SettingsError("Unknown setting(s) in my_settings.json: " + ", ".join(hints)
-                            + ". Setting names must be spelled exactly as in SETUP_GUIDE.md, step 3.")
+        raise SettingsError("Unknown setting(s) in my_settings.yml: " + ", ".join(hints)
+                            + ". Setting names must be spelled exactly as in the file you copied.")
     s = _forgive({**DEFAULT_SETTINGS, **{k: v for k, v in raw.items() if not k.startswith("_")}})
 
     cities = _preferred_cities(s["preferred_city"], CITIES)
@@ -162,16 +166,54 @@ def validate_settings(raw):
     return s
 
 
+def settings_path(path=None):
+    """The settings file in use: an explicit path, $MY_SETTINGS_FILE, my_settings.yml or the older .json."""
+    if path or os.getenv("MY_SETTINGS_FILE"):
+        return Path(path or os.getenv("MY_SETTINGS_FILE"))
+    return SETTINGS_FILE if SETTINGS_FILE.is_file() or not LEGACY_SETTINGS_FILE.is_file() else LEGACY_SETTINGS_FILE
+
+
 def load_settings(path=None):
-    path = Path(path or os.getenv("MY_SETTINGS_FILE") or SETTINGS_FILE)
+    path = settings_path(path)
     if not path.is_file():
-        raise SettingsError(f"{path} is missing. Copy the example from SETUP_GUIDE.md and fill it in.")
+        raise SettingsError(f"{path} is missing. Copy it from the original project (config/my_settings.yml).")
     text = path.read_text(encoding="utf-8-sig")
-    try:
-        raw = json.loads(text)
-    except json.JSONDecodeError as exc:
-        raise SettingsError(_json_help(path, text, exc)) from exc
+    if path.suffix.lower() == ".json":
+        try:
+            raw = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise SettingsError(_json_help(path, text, exc)) from exc
+    else:
+        raw = _read_yaml(path, text)
     return validate_settings(raw)
+
+
+def _read_yaml(path, text):
+    import yaml
+    if "\t" in text:
+        line = text[:text.index("\t")].count("\n") + 1
+        raise SettingsError(f"{path} line {line} contains a Tab. Use spaces only (or no indent at all).")
+    try:
+        raw = yaml.safe_load(text)
+    except yaml.YAMLError as exc:
+        mark = getattr(exc, "problem_mark", None)
+        lineno = mark.line + 1 if mark else 0
+        lines = text.splitlines()
+        line = lines[lineno - 1].strip() if 0 < lineno <= len(lines) else ""
+        tip = ("Each setting must look like  name: value  with a space after the colon. "
+               "Lists look like  [Hyderabad, Chennai]  with matching [ ] brackets. "
+               "Put text containing a colon or # in quotes.")
+        if any(q in text for q in "\u201c\u201d\u2018\u2019"):
+            tip = "It contains curly quotes (\u201c \u201d). Use plain quotes \" or none at all."
+        raise SettingsError(f"{path} has a typing mistake near line {lineno}.\n"
+                            f"    Line {lineno}: {line[:120]}\n    How to fix: {tip}") from exc
+    if raw is None:
+        raise SettingsError(f"{path} is empty. Copy it from the original project (config/my_settings.yml).")
+    for key, value in (raw.items() if isinstance(raw, dict) else []):
+        if value is None and key != "experience_years":
+            raise SettingsError(f"{key} has no value. Write it on the same line, e.g.  {key}: "
+                                + {"preferred_city": "Hyderabad"}.get(key, "yes"))
+    return raw
 
 
 def _json_help(path, text, exc):
@@ -189,7 +231,7 @@ def _json_help(path, text, exc):
         tip = ('Text must be in straight double quotes ("Hyderabad"), but true, false, null and numbers '
                "must not be. Check for a missing quote or an extra comma.")
     else:
-        tip = "Compare this line with the example in SETUP_GUIDE.md, step 3."
+        tip = "Compare this line with the examples in SETUP_GUIDE.md, step 3."
     return (f"{path} has a typing mistake on line {exc.lineno}: {exc.msg}.\n"
             f"    Line {exc.lineno}: {line[:120]}\n    How to fix: {tip}")
 
@@ -213,7 +255,7 @@ def apply_settings(config, settings, profile_years=None, allow_unknown_experienc
     if not known and allow_unknown_experience:     # diagnostics that do not filter by experience
         years = 0
     if years is None:
-        raise SettingsError("Your experience is unknown: set experience_years in config/my_settings.json "
+        raise SettingsError("Your experience is unknown: set experience_years in config/my_settings.yml "
                             "or put a resume that states it (e.g. '5 years of experience') in the resume/ folder.")
     low, high = math.floor(years), math.ceil(years)
     config["candidate"] = {

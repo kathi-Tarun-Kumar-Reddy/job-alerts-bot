@@ -517,14 +517,14 @@ class NaukriReminderTests(unittest.TestCase):
         self.assertIsNone(pipeline_health.naukri_reminder(bot, c, self.at(2026, 12, 11, 8)), "before 9 AM")
         client = FakeTelegram()
         pipeline_health.run(c, {}, bot, client, dry_run=False, now=self.at(2026, 12, 11, 9))
-        reminders = [m for m in client.sent if "Naukri daily refresh" in m["text"]]
+        reminders = [m for m in client.sent if "Your daily Naukri reminder" in m["text"]]
         self.assertEqual(len(reminders), 1)
         button = reminders[0]["reply_markup"]["inline_keyboard"][0][0]
         self.assertEqual(button["url"], "https://www.naukri.com/mnjuser/profile")
         self.assertNotIn("re-upload", reminders[0]["text"], "Friday: no resume reminder")
         client.sent.clear()
         pipeline_health.run(c, {}, bot, client, dry_run=False, now=self.at(2026, 12, 11, 15))
-        self.assertFalse([m for m in client.sent if "Naukri daily refresh" in m["text"]], "only once a day")
+        self.assertFalse([m for m in client.sent if "Your daily Naukri reminder" in m["text"]], "only once a day")
 
     def test_monday_adds_resume_upload(self):
         text, _ = pipeline_health.naukri_reminder({}, make_config(), self.at(2026, 12, 14, 10))
@@ -704,14 +704,19 @@ class ProgressReportTests(unittest.TestCase):
 class SetupReminderTests(unittest.TestCase):
     def test_pending_setup_until_email_configured(self):
         at = datetime(2026, 12, 11, 9, 5, tzinfo=timezone(timedelta(hours=5, minutes=30)))
-        text, _ = pipeline_health.naukri_reminder({"source_health": {"email_alerts": {"status": "NOT_CONFIGURED"}}},
-                                                  make_config(), at)
-        self.assertIn("Optional: add Naukri and LinkedIn jobs", text)
+        bot = {"source_health": {"email_alerts": {"status": "NOT_CONFIGURED"}}}
+        text, _ = pipeline_health.naukri_reminder(bot, make_config(), at)
+        self.assertIn("From your own job bot", text)
+        self.assertIn("Optional: get Naukri and LinkedIn jobs too", text)
         self.assertIn("walk-in", text)
-        self.assertIn("Hyderabad", text, "uses your city from my_settings.json")
+        self.assertIn("Hyderabad", text, "uses your city from my_settings.yml")
+        text, _ = pipeline_health.naukri_reminder(bot, make_config(), at + timedelta(days=1))
+        self.assertNotIn("Optional: get Naukri", text, "the email tip is weekly, not daily")
+        text, _ = pipeline_health.naukri_reminder(bot, make_config(), at + timedelta(days=7))
+        self.assertIn("Optional: get Naukri", text)
         text, _ = pipeline_health.naukri_reminder({"source_health": {"email_alerts": {"status": "OK"}}},
                                                   make_config(), at)
-        self.assertNotIn("Optional: add Naukri", text)
+        self.assertNotIn("Optional: get Naukri", text)
 
 
 # ==================================================================== config

@@ -199,7 +199,9 @@ def naukri_reminder(bot_state, config, now=None):
             or bot_state.get("last_naukri_reminder_date") == local.date().isoformat():
         return None
     resume_day = local.strftime("%A") == cfg["resume_upload_weekday"]
-    lines = ["<b>⏰ Naukri daily refresh (about 2 minutes)</b>", "",
+    lines = ["<b>⏰ Your daily Naukri reminder (about 2 minutes)</b>",
+             "<i>From your own job bot. Don't use Naukri? Set naukri_reminder: no in config/my_settings.yml.</i>",
+             "",
              "1. Open your Naukri profile (button below).",
              "2. Edit any field, for example your resume headline, and <b>Save</b>.",
              "   That updates <i>Profile last updated</i> to today."]
@@ -207,12 +209,14 @@ def naukri_reminder(bot_state, config, now=None):
         lines += ["", f"📄 <b>It's {local.strftime('%A')}: re-upload your latest resume</b> "
                       "(Quick links → Resume → Update)."]
     email = bot_state.get("source_health", {}).get("email_alerts", {}).get("status")
-    if email in (None, "NOT_CONFIGURED"):
+    last_tip = bot_state.get("last_email_tip_date")
+    tip_due = not last_tip or (local.date() - datetime.fromisoformat(last_tip).date()).days >= 7
+    if email in (None, "NOT_CONFIGURED") and tip_due:
+        bot_state["last_email_tip_date"] = local.date().isoformat()
         mine = config.get("settings") or {}
         roles = alert_keywords(mine.get("job_types") or ["devops_cloud"])
         city = config["locations"]["preferred_city"] or "your city"
-        lines += ["", "📧 <b>Optional: add Naukri and LinkedIn jobs</b> (this reminder repeats daily until done; "
-                      "switch it off with naukri_reminder: false):",
+        lines += ["", "📧 <b>Optional: get Naukri and LinkedIn jobs too</b> (this tip repeats weekly until done):",
                   f"1. Naukri: create job alerts for {esc(roles)} in {esc(city)}, email delivery, "
                   "plus a <b>walk-in</b> job alert.",
                   f"2. LinkedIn: Jobs → search the same roles in {esc(city)} → Set alert → email.",

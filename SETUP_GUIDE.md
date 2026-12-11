@@ -10,7 +10,8 @@ does not need to stay on.
 - Your resume as a **text-based** PDF, Word (.docx) or .txt file. A scanned photo of a resume will not work.
 
 **What you get**
-- Alerts for new jobs at about 58 companies hiring in India, checked every hour from 7 AM to midnight
+- Alerts for new jobs at about 76 companies hiring in India (many with offices in Hyderabad and
+  Bengaluru), checked every hour from 7 AM to midnight
 - Each alert shows a match score against your resume, the skills you have and the skills you're missing
 - Buttons on every alert: 🚀 Apply now · ⭐ Save · 📋 Details · ✅ Mark as applied · ❌ Not interested
 - A tracker page (`DASHBOARD.md`), a daily summary, walk-in drive alerts and a report every two weeks
@@ -58,85 +59,75 @@ encrypted and never shown in logs.
 
 ## Step 3: Choose your city and job types
 
-Open `config/my_settings.json` and click the ✏️ (edit) button. Every setting has a help line
-just above it (the lines starting with `_`) listing what you can choose. Change the values,
-then click **Commit changes**.
+Open `config/my_settings.yml` and click the ✏️ (edit) button. The file explains itself: every
+setting has `#` help lines above it listing what you can choose. Change only the words **after
+the colon**, then click **Commit changes**. It looks like this:
 
-### Editing rules (most setup errors come from these)
-
-1. Change only the value **after** the colon. Don't rename or delete the setting names.
-2. Text goes in straight double quotes: `"Hyderabad"`. If you copy from WhatsApp or Word, the
-   quotes may turn curly (`“Hyderabad”`). Retype them as plain quotes `"`.
-3. `true`, `false`, `null` and numbers have **no** quotes: `true`, `4.5`, `null`.
-4. Every line ends with a comma, **except the last setting** before the closing `}`.
-5. Lists use square brackets, with a comma between items: `["Hyderabad", "Chennai"]`.
-   An empty list is `[]`.
-6. Don't paste the whole list of cities or job types. Pick only the ones you want.
+```yaml
+# Jobs in OTHER Indian cities too?   yes = all of India (your cities first)
+#                                    no  = only the cities above
+other_indian_cities: yes
+```
 
 ### Ready-made examples (copy the lines you need)
 
-| I want… | Set |
+| I want… | Write |
 |---|---|
-| One city, plus other cities lower down | `"preferred_city": "Pune",` and `"other_indian_cities": true,` |
-| Only these 3 cities | `"preferred_city": ["Hyderabad", "Bengaluru", "Chennai"],` and `"other_indian_cities": false,` |
-| Only my cities, no remote jobs | `"other_indian_cities": false,` and `"remote_jobs": false,` |
-| Software developer jobs | `"job_types": ["software"],` |
-| Data and AI jobs | `"job_types": ["data", "ml_ai"],` |
-| Fresher | `"experience_years": 0,` |
-| My resume doesn't state my experience | `"experience_years": 3.5,` (your number) |
-| Skip contract jobs | `"exclude_title_keywords": ["contract"],` |
+| One city, plus other cities lower down | `preferred_city: Pune` and `other_indian_cities: yes` |
+| Only these 3 cities | `preferred_city: [Hyderabad, Bengaluru, Chennai]` and `other_indian_cities: no` |
+| Only my cities, no remote jobs | `other_indian_cities: no` and `remote_jobs: no` |
+| Software developer jobs | `job_types: [software]` |
+| Data and AI jobs | `job_types: [data, ml_ai]` |
+| Fresher | `experience_years: 0` |
+| My resume doesn't state my experience | `experience_years: 3.5` (your number) |
+| Experience read from my resume | `experience_years: auto` |
+| Skip contract jobs | `exclude_title_keywords: [contract]` |
+| No Naukri reminder (I don't use Naukri) | `naukri_reminder: no` |
 
-| Setting | What it does | Example |
-|---|---|---|
-| `preferred_city` | Your city, or a list of up to 5 cities such as `["Hyderabad", "Bengaluru", "Chennai"]`. Jobs there are shown first. | `"Pune"`, `"Hyderabad"`, `"Chennai"`, `"Bengaluru"` (spelling variants such as `"Bangalore"` also work) |
-| `other_indian_cities` | Also show jobs in other Indian cities. Set `false` to get only your `preferred_city` cities | `true` / `false` |
-| `remote_jobs` | Also show remote jobs in India | `true` / `false` |
-| `job_types` | One or more job families (list below) | `["software"]` or `["data", "ml_ai"]` |
-| `experience_years` | Your total experience. `null` reads it from your resume. | `null`, `0` (fresher), `3`, `4.5` |
-| `target_roles` | Optional: your own example job titles. Empty uses the defaults for your job types. | `["Java Developer", "Backend Engineer"]` |
-| `extra_title_keywords` | Optional: extra title words to include | `["mainframe", "salesforce"]` |
-| `exclude_title_keywords` | Optional: title words to skip | `["contract", "night shift"]` |
-| `include_senior_roles` | Also show Manager, Architect and Principal titles | `false` |
-| `include_internships` | Also show internships and trainee roles. This is automatic when experience is 0. | `false` |
-| `walk_in_alerts` | Alert walk-in drives in your city right away | `true` |
-| `walk_in_other_cities` | Also alert walk-ins in other cities | `false` |
-| `naukri_reminder` | 9 AM reminder to refresh your Naukri profile | `true` |
-| `daily_summary` | 9 PM summary of the day | `true` |
-| `fortnightly_report` | Progress report every second Sunday | `true` |
+### Simple rules
 
-**Job types**
-
-| `job_types` value | Covers |
-|---|---|
-| `devops_cloud` | DevOps, SRE, Cloud, Platform, Kubernetes, Build and Release, Linux admin |
-| `software` | Software engineer, backend, frontend, full stack, Java, Python, .NET, mobile, SDE |
-| `data` | Data engineer, data analyst, data scientist, BI, ETL, SQL developer |
-| `ml_ai` | Machine learning, AI, GenAI, NLP and computer vision engineers |
-| `qa_testing` | QA, automation testing, SDET, performance and manual testing |
-| `it_support` | Technical and application support, system and network administration, DBA |
-| `security` | Security engineer, SOC analyst, cyber security, VAPT, cloud security |
-
-Supported cities: every major Indian city. The full list is in the `_preferred_city` help line
-of `config/my_settings.json`. Common spellings such as Bangalore, Gurgaon, Vizag and Trichy
-also work.
+1. Keep each setting on **one line**: `name: value`, with a **space after the colon**.
+2. Don't change the setting names (the part before the colon) and don't delete lines.
+3. Several values go in square brackets with commas: `[Hyderabad, Chennai]`. None at all is `[]`.
+4. Answers are `yes` or `no`.
+5. No quotes needed. Don't use Tab to indent; start every setting at the beginning of the line.
+6. Lines starting with `#` are only help text. You can leave them as they are.
 
 ### Common mistakes: wrong and right
 
 | ❌ Wrong | ✅ Right | Why |
 |---|---|---|
-| `"preferred_city": "Ahmedabad, Bengaluru, Bhopal, …"` (every city) | `"preferred_city": ["Hyderabad", "Chennai"]` | Pick up to 5 cities. For all of India, use `"other_indian_cities": true` |
-| `"preferred_city": “Hyderabad”` | `"preferred_city": "Hyderabad"` | Curly quotes aren't allowed; use plain `"` |
-| `"preferred_city": Hyderabad` | `"preferred_city": "Hyderabad"` | Text needs quotes |
-| `"experience_years": "4 years"` | `"experience_years": 4` | A plain number, no quotes |
-| `"remote_jobs": "true"` or `True` | `"remote_jobs": true` | Lowercase `true`/`false`, no quotes |
-| `"job_types": "software, data"` | `"job_types": ["software", "data"]` | A list, in square brackets |
-| `"fortnightly_report": true,` followed by `}` | `"fortnightly_report": true` followed by `}` | No comma after the last setting |
-| `"preferred_city": "Hyderabad"` followed by `"other_indian_cities": true` | `"preferred_city": "Hyderabad",` | A comma at the end of each line (except the last) |
-| `"prefered_city": "Pune"` | `"preferred_city": "Pune"` | Setting names must be spelled exactly |
+| `preferred_city: Ahmedabad, Bengaluru, Bhopal, …` (every city) | `preferred_city: [Hyderabad, Chennai]` | Pick up to 5 cities. For all of India, use `other_indian_cities: yes` |
+| `preferred_city:Hyderabad` | `preferred_city: Hyderabad` | A space is needed after the colon |
+| `preferred_city:` with the city on the next line | `preferred_city: Hyderabad` | Name and value on the same line |
+| `preferred_city: [Hyderabad, Chennai` | `preferred_city: [Hyderabad, Chennai]` | Close the bracket |
+| `   remote_jobs: yes` (indented) | `remote_jobs: yes` | Start at the beginning of the line |
+| `job_types: [Software Developer]` | `job_types: [software]` | Use the job type names from the file |
+| `prefered_city: Pune` | `preferred_city: Pune` | Setting names must be spelled exactly |
 
-The bot forgives some small slips (for example `"yes"` for `true`, `"4.5"` for `4.5`, or
-`"Bangalore"` for Bengaluru). For anything else, the setup check (step 6) tells you the
-**line number** and **how to fix it**.
+The bot forgives small slips such as `Bangalore` for Bengaluru, `4 years` for 4, or `true` for
+`yes`. For anything else it sends you a Telegram message with the **line number** and **how to fix it**.
+
+<details>
+<summary>All settings at a glance</summary>
+
+| Setting | What it does |
+|---|---|
+| `preferred_city` | Your city, or up to 5 cities. Jobs there are shown first. |
+| `other_indian_cities` | `yes`: also other Indian cities. `no`: only your cities. |
+| `remote_jobs` | Also remote jobs in India |
+| `job_types` | One or more of `devops_cloud`, `software`, `data`, `ml_ai`, `qa_testing`, `it_support`, `security` |
+| `experience_years` | `auto` (from your resume), `0` (fresher) or your years, e.g. `4.5` |
+| `target_roles` | Optional: job titles you want, e.g. `[Java Developer, Backend Engineer]` |
+| `extra_title_keywords` | Optional: extra title words to include |
+| `exclude_title_keywords` | Optional: title words to skip |
+| `include_senior_roles` | Also Manager, Architect and Principal titles |
+| `include_internships` | Also internships and trainee roles (automatic for freshers) |
+| `walk_in_alerts` / `walk_in_other_cities` | Walk-in drive alerts in your cities / in other cities too |
+| `naukri_reminder` | 9 AM reminder to refresh your Naukri profile |
+| `daily_summary` / `fortnightly_report` | 9 PM summary / report every second Sunday |
+
+</details>
 
 ---
 
@@ -168,16 +159,20 @@ Actions → New repository secret**.
 
 ---
 
-## Step 6: Check everything (2 minutes)
+## Step 6: That's it, the bot starts by itself
 
-1. Go to **Actions → "Setup: check my settings" → Run workflow → Run workflow**.
-2. Within a minute you should get a Telegram message titled **"✅ Your job-alert profile"**.
-   It shows your city, job types, experience and the skills found in your resume.
-3. If something is wrong, edit `config/my_settings.json` or your resume and run the check again.
-   If the run turns red, open it: the error message says exactly what to fix.
+You don't need to start anything by hand:
 
-Then start the first real search: **Actions → "Job Alerts" → Run workflow**. After that,
-it runs by itself every hour from 7 AM to midnight (India time).
+| When | What happens |
+|---|---|
+| You commit your resume or `my_settings.yml` | The bot runs **within a few minutes** and sends you **"✅ Your job-alert profile"** (your cities, job types, experience and the skills found in your resume), then the first job alerts. |
+| Every hour, 7 AM to midnight (India time) | It checks for new jobs and alerts you. |
+| You add the Telegram secrets later | The next hourly run picks them up. |
+| Something in your resume or settings is wrong | You get **"⚠️ Your job bot needs one fix"** on Telegram with exactly what to change. Fix it and commit; the bot retries by itself. |
+
+No message after an hour? Check step 4 (did you press **Start** in your bot?) and step 5. You
+can also run **Actions → "Setup: check my settings" → Run workflow** at any time to test
+everything and get the profile message again.
 
 🎉 **Done.** Alerts will arrive as new matching jobs are posted.
 
@@ -201,8 +196,8 @@ The job key is shown in `/latest` and on the dashboard.
 **Your tracker:** open `DASHBOARD.md` in your repository. It lists your applications, open
 matches, walk-ins and source health, and updates itself after every run.
 
-**Updating your resume:** upload the new file over the old one (same name) and commit. The
-bot rebuilds your profile on the next run and sends you the new summary.
+**Updating your resume or settings:** upload the new file over the old one (same name), or edit
+`config/my_settings.yml`, and commit. The bot runs within a few minutes and sends you the new summary.
 
 ---
 
@@ -242,7 +237,7 @@ The bot only **reads** those alert emails. It never sends, deletes or changes an
   say. Read the full description before you apply.
 - **Nothing is applied for you.** The bot never logs in to job sites, fills forms or sends your
   details to employers.
-- **Coverage is limited** to the companies listed in `config/config.json` (about 58, all
+- **Coverage is limited** to the companies listed in `config/config.json` (about 76, all
   checked to hire in India) plus your Naukri and LinkedIn alert emails. Many companies are not covered.
 - **Keep your resume up to date.** The matching is only as good as your resume.
 
@@ -252,15 +247,16 @@ The bot only **reads** those alert emails. It never sends, deletes or changes an
 
 | Problem | Fix |
 |---|---|
-| No Telegram message after the setup check | Did you press **Start** in your bot? Are the three Telegram secrets correct, with no spaces? |
+| No Telegram message at all | Did you press **Start** in your bot? Are the Telegram secrets correct, with no spaces? Is your copy private? |
+| "⚠️ Your job bot needs one fix" | Do what the message says, then commit. The bot retries by itself. |
 | "This repository is public" | Settings → General → Danger Zone → **Change visibility** → Private |
 | "No resume found" / "Very little text could be read" | Upload a text-based PDF, a .docx or a .txt to `resume/`, or use the `RESUME_TEXT` secret |
-| "Your resume does not state your total experience" | Set `"experience_years": 4` (your number) in `config/my_settings.json` |
-| "has a typing mistake on line …" | Open `config/my_settings.json`, go to that line and follow the "How to fix" text. See *Common mistakes* in step 3 |
+| "Your resume does not state your total experience" | Set `experience_years: 4` (your number) in `config/my_settings.yml` |
+| "has a typing mistake near line …" | Go to that line in `config/my_settings.yml` and follow the "How to fix" text. See *Common mistakes* in step 3 |
 | "Unknown setting(s) … did you mean …" | A setting name is misspelled. Use the suggested name |
-| "is not a known Indian city" | Use cities from the `_preferred_city` help line (not the whole list) |
-| "the maximum is 5" | List at most 5 cities. For all of India, keep your main cities and set `"other_indian_cities": true` |
-| "job_types must list one or more of" | Use the exact names from the job types table, in a list: `["software"]` |
+| "is not a known Indian city" | Use cities from the help lines above `preferred_city` (not the whole list) |
+| "the maximum is 5" | List at most 5 cities. For all of India, keep your main cities and set `other_indian_cities: yes` |
+| "job_types must list one or more of" | Use the names from the file, e.g. `job_types: [software]` |
 | Buttons don't respond | Taps are handled at the next hourly run. Check `TELEGRAM_AUTHORIZED_USER_ID`. |
 | "Permission denied" when saving state | Step 5: choose **Read and write permissions** |
 | Too many or too few alerts | Change `job_types`, `other_indian_cities`, `extra_title_keywords` or `exclude_title_keywords` |
@@ -270,4 +266,4 @@ The bot only **reads** those alert emails. It never sends, deletes or changes an
 
 Copies made with "Use this template" don't update automatically. To get improvements,
 compare your copy with the original project and copy over the changed files in `jobbot/`
-and `.github/workflows/`. Keep your own `config/my_settings.json`, `resume/` and `data/`.
+and `.github/workflows/`. Keep your own `config/my_settings.yml`, `resume/` and `data/`.

@@ -1,0 +1,103 @@
+# ============================================================================
+#  YOUR JOB ALERT SETTINGS
+#
+#  How to edit: click the pencil (Edit) button, change only the words AFTER the
+#  colon ( : ), then click "Commit changes". Lines starting with # are help text.
+#  The bot picks up your changes by itself within a few minutes.
+# ============================================================================
+
+
+# ----------------------------------------------------------------------------
+#  1. WHERE do you want to work?
+#
+#  One city:              preferred_city: Hyderabad
+#  Several (up to 5):     preferred_city: [Hyderabad, Bengaluru, Chennai]
+#
+#  Cities you can use: Ahmedabad, Bengaluru (or Bangalore), Bhopal, Bhubaneswar,
+#  Chandigarh, Chennai, Coimbatore, Dehradun, Delhi NCR, Faridabad, Ghaziabad,
+#  Goa, Guntur, Gurugram (or Gurgaon), Guwahati, Hubballi, Hyderabad, Indore,
+#  Jaipur, Kakinada, Kochi, Kolkata, Kozhikode, Lucknow, Madurai, Mangaluru,
+#  Mumbai, Mysuru, Nagercoil, Nagpur, Nashik, Noida, Patna, Puducherry, Pune,
+#  Raipur, Ranchi, Surat, Thiruvananthapuram, Tiruchirappalli, Tirupati,
+#  Vadodara, Vijayawada, Visakhapatnam (or Vizag), Warangal
+# ----------------------------------------------------------------------------
+preferred_city: Bengaluru
+
+# Jobs in OTHER Indian cities too?   yes = all of India (your cities first)
+#                                    no  = only the cities above
+other_indian_cities: yes
+
+# Remote jobs (within India)?        yes / no
+remote_jobs: yes
+
+
+# ----------------------------------------------------------------------------
+#  2. WHAT kind of jobs?  Pick one or more, inside [ ] separated by commas.
+#
+#     devops_cloud   DevOps, SRE, Cloud, Platform, Kubernetes, Linux admin
+#     software       Software / backend / frontend / full stack, Java, Python,
+#                    .NET, mobile, SDE
+#     data           Data engineer, data analyst, data scientist, BI, ETL, SQL
+#     ml_ai          Machine learning, AI, GenAI, NLP, computer vision
+#     qa_testing     QA, automation testing, SDET, performance, manual testing
+#     it_support     Technical / application support, system and network
+#                    admin, DBA
+#     security       Security engineer, SOC analyst, cyber security, VAPT
+#
+#  Examples:   job_types: [software]        job_types: [data, ml_ai]
+# ----------------------------------------------------------------------------
+job_types: [devops_cloud]
+
+
+# ----------------------------------------------------------------------------
+#  3. YOUR EXPERIENCE in years
+#
+#     auto  = read it from your resume
+#     0     = fresher (internships and trainee roles are then included)
+#     3     or  4.5  = your total years
+# ----------------------------------------------------------------------------
+experience_years: auto
+
+
+# ----------------------------------------------------------------------------
+#  4. OPTIONAL fine-tuning. Leave [] if you don't need it.
+# ----------------------------------------------------------------------------
+
+# Job titles you want, if the defaults for your job types are not enough.
+#   Example:  target_roles: [Java Developer, Backend Engineer]
+target_roles: []
+
+# Extra words a job title may contain.
+#   Example:  extra_title_keywords: [salesforce, mainframe]
+extra_title_keywords: []
+
+# Skip jobs whose title contains any of these words.
+#   Example:  exclude_title_keywords: [contract, night shift]
+exclude_title_keywords: []
+
+# Also show Manager, Architect and Principal titles?     yes / no
+include_senior_roles: no
+
+# Also show internships and trainee roles?                yes / no
+include_internships: no
+
+
+# ----------------------------------------------------------------------------
+#  5. TELEGRAM MESSAGES you want (yes / no)
+# ----------------------------------------------------------------------------
+
+# Instant alert for walk-in interview drives in your cities
+walk_in_alerts: yes
+
+# ...and walk-in drives in other cities too
+walk_in_other_cities: no
+
+# 9 AM reminder to refresh your Naukri profile (keeps you visible to recruiters).
+# Say no if you don't use Naukri.
+naukri_reminder: yes
+
+# 9 PM summary of the day
+daily_summary: yes
+
+# Progress report every second Sunday
+fortnightly_report: yes

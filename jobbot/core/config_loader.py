@@ -1,7 +1,7 @@
 """Central, validated configuration for every module.
 
 config/config.json holds the engine settings (job boards, scoring, limits).
-config/my_settings.json holds your personal choices (city, job types, experience);
+config/my_settings.yml holds your personal choices (city, job types, experience);
 see jobbot/core/settings.py. Environment variables only override the dry-run
 switch and the file paths, so that tests and CI can isolate state.
 """
@@ -20,7 +20,7 @@ PRIORITIES = ["HIGH", "GOOD_MATCH", "REVIEW", "LOW_MATCH"]
 DEFAULTS = {
     "schema_version": 2,
     "dry_run": False,
-    # candidate and roles are filled from config/my_settings.json (see settings.py)
+    # candidate and roles are filled from config/my_settings.yml (see settings.py)
     "candidate": {
         "experience_years": 0,
         "preferred_experience": {"minimum": 0, "maximum": 2},
