@@ -436,6 +436,7 @@ class PrivacyTests(unittest.TestCase):
         self.assertIn("resume/**", triggers["push"]["paths"])
         self.assertIn("config/my_settings.yml", triggers["push"]["paths"])
         self.assertIn("telegram == 'true'", wf["jobs"]["find-jobs"]["if"])
+        self.assertIn("go == 'true'", wf["jobs"]["find-jobs"]["if"], "duplicate scheduled runs are skipped")
         steps = wf["jobs"]["find-jobs"]["steps"]
         build = next(s for s in steps if s.get("id") == "profile")
         self.assertIn("pyyaml", build["run"])

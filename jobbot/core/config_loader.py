@@ -73,6 +73,7 @@ DEFAULTS = {
         "lever": {"enabled": False, "companies": []},
         "smartrecruiters": {"enabled": False, "companies": []},
         "ashby": {"enabled": False, "companies": []},
+        "workday": {"enabled": False, "companies": [], "sites_per_run": 5},
         "email_alerts": {
             "enabled": False,
             "imap_host": "imap.gmail.com",
@@ -188,6 +189,16 @@ def validate(config):
                      f"sources.{key}.{list_key} contains invalid identifier {slug!r}")
         duplicates = sorted({s for s in slugs if slugs.count(s) > 1})
         _require(not duplicates, f"sources.{key}.{list_key} has duplicate entries: {duplicates}")
+    from jobbot.sources.workday_adapter import parse_company
+    sites = sources["workday"].get("companies", [])
+    for site in sites:
+        try:
+            parse_company(site)
+        except ValueError as exc:
+            _require(False, f"sources.workday.companies: {exc}")
+    _require(len(set(sites)) == len(sites), "sources.workday.companies has duplicate entries")
+    _require(isinstance(sources["workday"]["sites_per_run"], int) and 1 <= sources["workday"]["sites_per_run"] <= 25,
+             "sources.workday.sites_per_run must be 1..25")
 
     n = config["notifications"]
     for p in n["notify_priorities"]:

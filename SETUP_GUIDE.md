@@ -11,7 +11,7 @@ does not need to stay on.
 
 **What you get**
 - Alerts for new jobs at about 76 companies hiring in India (many with offices in Hyderabad and
-  Bengaluru), checked every hour from 7 AM to midnight
+  Bengaluru) plus 21 large employers' Workday career sites, checked every hour from 7 AM to midnight
 - Each alert shows a match score against your resume, the skills you have and the skills you're missing
 - Buttons on every alert: 🚀 Apply now · ⭐ Save · 📋 Details · ✅ Mark as applied · ❌ Not interested
 - A tracker page (`DASHBOARD.md`), a daily summary, walk-in drive alerts and a report every two weeks
@@ -124,7 +124,7 @@ The bot forgives small slips such as `Bangalore` for Bengaluru, `4 years` for 4,
 | `include_senior_roles` | Also Manager, Architect and Principal titles |
 | `include_internships` | Also internships and trainee roles (automatic for freshers) |
 | `walk_in_alerts` / `walk_in_other_cities` | Walk-in drive alerts in your cities / in other cities too |
-| `naukri_reminder` | 9 AM reminder to refresh your Naukri profile |
+| `naukri_reminder` | 9 AM Naukri morning routine with a tip of the day (from Naukri's own advice) and a suggested headline |
 | `daily_summary` / `fortnightly_report` | 9 PM summary / report every second Sunday |
 
 </details>
@@ -238,7 +238,9 @@ The bot only **reads** those alert emails. It never sends, deletes or changes an
 - **Nothing is applied for you.** The bot never logs in to job sites, fills forms or sends your
   details to employers.
 - **Coverage is limited** to the companies listed in `config/config.json` (about 76, all
-  checked to hire in India) plus your Naukri and LinkedIn alert emails. Many companies are not covered.
+  checked to hire in India, plus 21 Workday career sites) and your Naukri and LinkedIn alert emails.
+  Companies with their own custom career portals are not covered. Workday sites limit how often
+  they can be read, so the bot checks 5 of them per run and simply skips one that says "slow down".
 - **Keep your resume up to date.** The matching is only as good as your resume.
 
 ---
@@ -261,6 +263,42 @@ The bot only **reads** those alert emails. It never sends, deletes or changes an
 | "Permission denied" when saving state | Step 5: choose **Read and write permissions** |
 | Too many or too few alerts | Change `job_types`, `other_indian_cities`, `extra_title_keywords` or `exclude_title_keywords` |
 | A run failed | You get a Telegram alert with a link. Open it to see the error, then use **Re-run jobs**. |
+| "⚠️ The bot missed N hourly runs" | GitHub skipped scheduled runs. Set up the backup timer in *Never miss a run* below. |
+| Source health shows `workday RATE_LIMITED` | Normal: a Workday site asked the bot to slow down. It tries again in a later run. |
+
+---
+
+## Never miss a run (optional, recommended)
+
+GitHub's hourly timer is "best effort": on busy days it can delay or **skip** runs, and a
+run that never starts can't send you any message. Two free services fix this.
+
+**1. A backup timer (cron-job.org) that starts the bot every hour**
+
+1. On GitHub: your profile picture → **Settings → Developer settings → Personal access tokens →
+   Fine-grained tokens → Generate new token**. Repository access: **Only select repositories** →
+   your job-alerts copy. Permissions: **Actions → Read and write**. Nothing else. Copy the token.
+2. Sign up at [cron-job.org](https://cron-job.org) (free) and create a cron job:
+   - URL: `https://api.github.com/repos/<your-username>/<your-repo>/actions/workflows/job-alerts.yml/dispatches`
+   - Schedule: every hour at minute 35
+   - Advanced → Request method: **POST**
+   - Headers: `Authorization: Bearer <your token>` and `Accept: application/vnd.github+json`
+   - Request body: `{"ref":"main"}`
+3. Save and press **Test run**. A new run appears in your **Actions** tab.
+
+No double alerts: if GitHub's own timer already ran in the last 40 minutes, the extra run
+stops straight away.
+
+**2. A "dead-man's switch" (healthchecks.io) that warns you when the bot goes quiet**
+
+1. Sign up at [healthchecks.io](https://healthchecks.io) (free) and add a check.
+   Schedule: Cron `30 0,7-23 * * *`, time zone **Asia/Kolkata**, grace time **1 hour 30 minutes**.
+2. **Integrations → Telegram**: connect it, so the warning comes to your phone.
+3. Copy the check's ping URL (`https://hc-ping.com/...`) and add it as the GitHub secret
+   `HEALTHCHECK_URL`.
+
+Every run now checks in. If no run checks in on time, healthchecks.io messages you, even
+when GitHub didn't start the bot at all.
 
 ## Getting updates from the original project
 

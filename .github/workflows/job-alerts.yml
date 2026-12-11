@@ -5,6 +5,9 @@ on:
   #  - every hour (below), and
   #  - a few minutes after you change your resume or settings (push).
   # Adding or changing Telegram secrets is picked up by the next hourly run.
+  # GitHub's own schedule can skip runs in private repositories; the optional backup
+  # timer (SETUP_GUIDE.md, "Never miss a run") starts runs via workflow_dispatch, and a
+  # scheduled run is skipped when another run finished in the last 40 minutes.
   workflow_dispatch:
   push:
     branches: [main]
@@ -38,9 +41,11 @@ jobs:
     timeout-minutes: 2
     permissions:
       contents: read
+      actions: read
     outputs:
       private: ${{ steps.visibility.outputs.private }}
       telegram: ${{ steps.telegram.outputs.ready }}
+      go: ${{ steps.recent.outputs.go }}
     steps:
       - name: Check repository visibility
         id: visibility
@@ -66,10 +71,27 @@ jobs:
             echo "::notice::Waiting for setup: add the TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID secrets (SETUP_GUIDE.md, step 4). The bot starts by itself at the next hourly run."
           fi
 
+      # The backup timer and GitHub's schedule may both fire in the same hour.
+      - name: Skip a scheduled run if the job just ran
+        id: recent
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          go=true
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            last=$(gh run list -R "$GITHUB_REPOSITORY" --workflow job-alerts.yml --status success \
+                   --limit 1 --json createdAt --jq '.[0].createdAt' || true)
+            if [ -n "$last" ]; then
+              age=$(( $(date -u +%s) - $(date -u -d "$last" +%s) ))
+              if [ "$age" -lt 2400 ]; then go=false; echo "Skipping: the job ran ${age}s ago"; fi
+            fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
   find-jobs:
     name: Scan career sites, score and send Telegram alerts
     needs: privacy-check
-    if: needs.privacy-check.outputs.private == 'true' && needs.privacy-check.outputs.telegram == 'true'
+    if: needs.privacy-check.outputs.private == 'true' && needs.privacy-check.outputs.telegram == 'true' && needs.privacy-check.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -227,6 +249,22 @@ jobs:
         with:
           path: data/bot_state.json
           key: bot-state-${{ github.run_id }}
+
+      # Dead-man's switch (SETUP_GUIDE.md, "Never miss a run"): every finished run checks in
+      # with healthchecks.io. If check-ins stop, because GitHub did not start a run or a run
+      # broke, healthchecks.io alerts you on Telegram by itself. Optional: skipped when the
+      # HEALTHCHECK_URL secret is not set. The URL is a secret and never printed.
+      - name: Check in with the dead-man's switch
+        if: always()
+        continue-on-error: true
+        env:
+          HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ -z "$HEALTHCHECK_URL" ]; then echo "HEALTHCHECK_URL not set: skipped"; exit 0; fi
+          case "$HEALTHCHECK_URL" in https://hc-ping.com/*|https://healthchecks.io/*) ;; *) echo "HEALTHCHECK_URL must be an hc-ping.com URL"; exit 0;; esac
+          suffix=""; [ "$JOB_STATUS" = "success" ] || suffix="/fail"
+          curl -fsS -m 10 --retry 3 -o /dev/null "${HEALTHCHECK_URL}${suffix}" && echo "Checked in (${JOB_STATUS})"
 
   failure-alert:
     name: Telegram alert if the run failed

@@ -33,6 +33,7 @@ def make_config(**overrides):
     config = config_loader.load_config(REPO / "config" / "config.json")
     config = copy.deepcopy(config)
     config["dry_run"] = False
+    config["sources"]["workday"]["enabled"] = False     # opt-in per test (tests/test_workday.py)
     for dotted, value in overrides.items():
         target = config
         keys = dotted.split("__")

@@ -105,7 +105,7 @@ def filter_jobs(jobs, state, config, fetch=None, apps=None):
             counters["location_rejected"] += 1
             continue
 
-        if not job.get("details_loaded") and job.get("source_key") in ("greenhouse", "smartrecruiters"):
+        if not job.get("details_loaded") and job.get("source_key") in ("greenhouse", "smartrecruiters", "workday"):
             if detail_budget <= 0:
                 counters["detail_fetch_deferred"] += 1   # picked up on the next run
                 continue

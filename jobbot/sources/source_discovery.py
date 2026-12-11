@@ -2,6 +2,8 @@
 
 Sources
   greenhouse / lever / smartrecruiters / ashby : public employer job-board APIs
+  workday : large employers' Workday career sites, read from their published sitemap
+      and job pages only (the paths their robots.txt allows); see workday_adapter
   email_alerts : Naukri + LinkedIn jobs from your own alert emails (IMAP, read-only)
 
 No site is scraped, logged in to, or challenged: LinkedIn and Naukri robots.txt
@@ -11,21 +13,23 @@ A failure in one source/company never discards jobs from the others.
 from datetime import timedelta
 from functools import partial
 
-from jobbot.core.http_utils import FetchError, fetch_json, fetch_kwargs
+from jobbot.core.http_utils import FetchError, fetch_bytes, fetch_json, fetch_kwargs
 from jobbot.matching.freshness import iso_now, now_utc, parse_timestamp
 from jobbot.sources import ashby_adapter
 from jobbot.sources import email_alerts_adapter
 from jobbot.sources import greenhouse_adapter
 from jobbot.sources import lever_adapter
 from jobbot.sources import smartrecruiters_adapter
+from jobbot.sources import workday_adapter
 
 ATS_ADAPTERS = {
     "greenhouse": (greenhouse_adapter, "boards"),
     "lever": (lever_adapter, "companies"),
     "smartrecruiters": (smartrecruiters_adapter, "companies"),
     "ashby": (ashby_adapter, "companies"),
+    "workday": (workday_adapter, "companies"),
 }
-SOURCE_ORDER = ["greenhouse", "lever", "smartrecruiters", "ashby", "email_alerts"]
+SOURCE_ORDER = ["greenhouse", "lever", "smartrecruiters", "ashby", "workday", "email_alerts"]
 
 
 # ----------------------------------------------------------------- orchestration
@@ -70,12 +74,16 @@ def _is_cold(employer, config, now):
 
 
 def make_fetcher(config, hosts):
+    if list(hosts) == workday_adapter.HOSTS:          # sitemap XML / HTML pages, not JSON
+        kwargs = {**fetch_kwargs(config), "retries": 0}  # never retry: a 429 pauses that server group
+        return partial(fetch_bytes, allowed_hosts=hosts, accept="text/html,application/xml", **kwargs)
     return partial(fetch_json, allowed_hosts=hosts, **fetch_kwargs(config))
 
 
 def discover_all(config, bot_state, fetch_factory=None, email_discover=None):
     """Return (jobs, report). report[source] = {status, discovered, errors, ...}."""
     fetch_factory = fetch_factory or (lambda hosts: make_fetcher(config, hosts))
+    workday_adapter.reset_run()
     sources = config["sources"]
     jobs, report = [], {}
 
@@ -91,6 +99,8 @@ def discover_all(config, bot_state, fetch_factory=None, email_discover=None):
         if name in ATS_ADAPTERS:
             adapter, key = ATS_ADAPTERS[name]
             companies = cfg.get(key, [])
+            if name == "workday":
+                companies = workday_adapter.rotate(companies, bot_state, cfg.get("sites_per_run", 5))
             fetch = fetch_factory(adapter.HOSTS)
             ok, ok_companies, cold = 0, [], []
             employers = bot_state.setdefault("employers", {})
@@ -103,7 +113,7 @@ def discover_all(config, bot_state, fetch_factory=None, email_discover=None):
                 employer["last_fetch_at"] = now.isoformat()
                 try:
                     listings = adapter.list_jobs(company, fetch)
-                except (FetchError, ValueError, KeyError, TypeError) as exc:
+                except (FetchError, ValueError, KeyError, TypeError, workday_adapter.Throttled) as exc:
                     errors.append(f"{company}: {str(exc)[:160]}")
                     employer["last_error"] = str(exc)[:160]
                     employer["last_error_at"] = now.isoformat()
@@ -125,6 +135,8 @@ def discover_all(config, bot_state, fetch_factory=None, email_discover=None):
                 status = "OK" if not errors else "FAILED"
             elif errors:
                 status = "PARTIAL"
+            if name == "workday" and status == "FAILED" and all("429" in e for e in errors):
+                status = "RATE_LIMITED"       # the sites asked us to slow down: not a fault, no alert
             report[name] = {"status": status, "discovered": len(found), "errors": errors,
                             "companies_ok": ok, "companies_failed": len(errors),
                             "ok_companies": ok_companies, "cold_skipped": len(cold)}

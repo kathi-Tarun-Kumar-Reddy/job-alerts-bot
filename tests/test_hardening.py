@@ -517,14 +517,14 @@ class NaukriReminderTests(unittest.TestCase):
         self.assertIsNone(pipeline_health.naukri_reminder(bot, c, self.at(2026, 12, 11, 8)), "before 9 AM")
         client = FakeTelegram()
         pipeline_health.run(c, {}, bot, client, dry_run=False, now=self.at(2026, 12, 11, 9))
-        reminders = [m for m in client.sent if "Your daily Naukri reminder" in m["text"]]
+        reminders = [m for m in client.sent if "Your Naukri morning routine" in m["text"]]
         self.assertEqual(len(reminders), 1)
         button = reminders[0]["reply_markup"]["inline_keyboard"][0][0]
         self.assertEqual(button["url"], "https://www.naukri.com/mnjuser/profile")
         self.assertNotIn("re-upload", reminders[0]["text"], "Friday: no resume reminder")
         client.sent.clear()
         pipeline_health.run(c, {}, bot, client, dry_run=False, now=self.at(2026, 12, 11, 15))
-        self.assertFalse([m for m in client.sent if "Your daily Naukri reminder" in m["text"]], "only once a day")
+        self.assertFalse([m for m in client.sent if "Your Naukri morning routine" in m["text"]], "only once a day")
 
     def test_monday_adds_resume_upload(self):
         text, _ = pipeline_health.naukri_reminder({}, make_config(), self.at(2026, 12, 14, 10))

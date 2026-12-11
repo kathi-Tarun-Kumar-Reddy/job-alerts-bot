@@ -2,7 +2,8 @@
 
 A free, self-hosted job finder for job seekers in India. Upload your resume, pick your
 city and the kinds of jobs you want, and connect a Telegram bot. Every hour it checks the
-career pages of about 76 companies hiring in India (many in Hyderabad and Bengaluru), scores each new opening against your
+career pages of about 76 companies hiring in India (many in Hyderabad and Bengaluru) and 21 large employers'
+Workday career sites, scores each new opening against your
 resume and sends you the good ones, newest first.
 
 **➡️ Start here: [SETUP_GUIDE.md](SETUP_GUIDE.md)** (about 20 minutes, no coding).
@@ -13,6 +14,10 @@ resume and sends you the good ones, newest first.
 - **Explains every match:** a score out of 100, the skills you have and the skills you're missing.
 - **Tracks your search:** Save / Applied / Not interested buttons, an auto-updated
   `DASHBOARD.md`, walk-in drive alerts, a daily summary and a report every two weeks.
+- **Naukri morning routine:** a 9 AM checklist with a tip of the day taken from Naukri's own
+  advice (with the source link) and a suggested headline built from your resume.
+- **Never silently stops:** warns you on Telegram if hourly runs were missed, with optional
+  free backup timer and dead-man's switch (see the setup guide).
 - **Never applies for you,** never logs in to job portals and never sends your details anywhere.
 
 ## How it works
@@ -27,7 +32,8 @@ every hour, 7 AM–midnight IST (GitHub Actions)
         ▼
 1. Telegram buttons and commands since the last run are applied
 2. New jobs are collected from employer job-board APIs (Greenhouse, Lever,
-   SmartRecruiters, Ashby) and, optionally, your Naukri/LinkedIn alert emails
+   SmartRecruiters, Ashby), Workday career sites (5 per run, politely) and,
+   optionally, your Naukri/LinkedIn alert emails
 3. Filters: your job types, India locations, your experience range, max 15 days old
 4. Scoring: skills 35 · role 25 · experience 15 · responsibilities 15 · location 10
    (responsibilities use the free all-MiniLM-L6-v2 model, which runs on GitHub)

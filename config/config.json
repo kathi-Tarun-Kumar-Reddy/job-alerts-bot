@@ -138,6 +138,33 @@
         "uipath"
       ]
     },
+    "workday": {
+      "enabled": true,
+      "sites_per_run": 5,
+      "companies": [
+        "salesforce.wd12/External_Career_Site",
+        "novartis.wd3/Novartis_Careers",
+        "micron.wd1/External",
+        "statestreet.wd1/global",
+        "lbg.wd3/Lloyds_Technology_Centre",
+        "gevernova.wd5/Vernova_ExternalSite",
+        "ryan.wd1/RyanCareers",
+        "lilly.wd5/LLY",
+        "calyx.wd1/Perceptive",
+        "servicetitan.wd1/ServiceTitan",
+        "hpe.wd5/Jobsathpe",
+        "sabre.wd1/SabreJobs",
+        "zeissgroup.wd3/External",
+        "synechron.wd1/synechroncareers",
+        "msd.wd5/SearchJobs",
+        "warnerbros.wd5/global",
+        "amgen.wd1/Careers",
+        "regeneron.wd1/Careers",
+        "spgi.wd5/SPGI_Careers",
+        "lplfinancial.wd1/india_ext",
+        "lseg.wd3/Careers"
+      ]
+    },
     "email_alerts": {
       "enabled": true,
       "imap_host": "imap.gmail.com",

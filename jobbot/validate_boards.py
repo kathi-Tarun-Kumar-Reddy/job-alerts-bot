@@ -18,7 +18,7 @@ from jobbot.matching.job_filters import role_allowed
 from jobbot.matching.location_utils import ELIGIBLE_STATUSES, classify_location
 from jobbot.sources.source_discovery import ATS_ADAPTERS, make_fetcher
 
-PREFIX = {"gh": "greenhouse", "lv": "lever", "sr": "smartrecruiters", "ash": "ashby"}
+PREFIX = {"gh": "greenhouse", "lv": "lever", "sr": "smartrecruiters", "ash": "ashby", "wd": "workday"}
 
 
 def check_board(source, company, config, fetch_factory=None):

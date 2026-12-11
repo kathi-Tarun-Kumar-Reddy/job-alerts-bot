@@ -190,21 +190,34 @@ def build_health_report(state, apps, bot_state, health_file=None):
     return "\n".join(lines)
 
 
-def naukri_reminder(bot_state, config, now=None):
+def _load_profile():
+    from jobbot.core import settings as user_settings
+    return state_store.load_json(user_settings.PROFILE_FILE, {})
+
+
+def naukri_reminder(bot_state, config, now=None, state=None, profile=None):
     """(text, keyboard) once a day at/after hour_ist, else None. The bot never logs in to
-    Naukri: this only reminds you to refresh the profile yourself."""
+    Naukri: this only reminds you to refresh the profile yourself, with one tip a day on
+    what helps recruiters find you (see naukri_tips)."""
     cfg = config["reminders"]["naukri_refresh"]
     local = (now or datetime.now(timezone.utc)).astimezone(IST)
     if not cfg["enabled"] or local.hour < cfg["hour_ist"] \
             or bot_state.get("last_naukri_reminder_date") == local.date().isoformat():
         return None
     resume_day = local.strftime("%A") == cfg["resume_upload_weekday"]
-    lines = ["<b>⏰ Your daily Naukri reminder (about 2 minutes)</b>",
+    from jobbot.tracking import naukri_tips
+    profile = _load_profile() if profile is None else profile
+    title, body, source = naukri_tips.tip_of_the_day(profile, state or {}, config["locations"].get("preferred_city"),
+                                                     now)
+    lines = ["<b>⏰ Your Naukri morning routine (about 5 minutes)</b>",
              "<i>From your own job bot. Don't use Naukri? Set naukri_reminder: no in config/my_settings.yml.</i>",
              "",
              "1. Open your Naukri profile (button below).",
              "2. Edit any field, for example your resume headline, and <b>Save</b>.",
-             "   That updates <i>Profile last updated</i> to today."]
+             "   That updates <i>Profile last updated</i> to today.",
+             "3. Reply to any recruiter messages from yesterday.",
+             "", f"💡 <b>Naukri tip of the day: {esc(title)}</b>", esc(body),
+             f'<a href="{esc(source)}">Source</a>']
     if resume_day:
         lines += ["", f"📄 <b>It's {local.strftime('%A')}: re-upload your latest resume</b> "
                       "(Quick links → Resume → Update)."]
@@ -227,6 +240,36 @@ def naukri_reminder(bot_state, config, now=None):
     return "\n".join(lines), keyboard
 
 
+ACTIVE_SLOTS_IST = set(range(7, 24)) | {0}      # hourly runs at hh:30 IST, 07:30 ... 00:30
+
+
+def missed_runs(last_success, now):
+    """Hourly slots (hh:30 IST, active hours) that passed between the last successful run and now."""
+    if not last_success:
+        return 0
+    slot = last_success.astimezone(IST).replace(minute=30, second=0, microsecond=0) + timedelta(hours=1)
+    count = 0
+    while slot < now - timedelta(minutes=45):
+        if slot.hour in ACTIVE_SLOTS_IST:
+            count += 1
+        slot += timedelta(hours=1)
+    return count
+
+
+def missed_runs_message(bot_state, now=None):
+    """Warn once when GitHub skipped two or more hourly runs (its scheduler can drop runs)."""
+    now = now or datetime.now(timezone.utc)
+    last = parse_timestamp(bot_state.get("last_run_success_at"))
+    count = missed_runs(last, now)
+    if count < 2:
+        return None
+    return ("<b>⚠️ Hourly runs were skipped</b>\n"
+            f"No run between {esc(format_time(bot_state.get('last_run_success_at')))} and now: "
+            f"{count} hourly checks were missed, so some alerts may arrive late.\n"
+            "GitHub's own scheduler sometimes drops runs. The backup timer in SETUP_GUIDE.md "
+            "(<i>Never miss a run</i>) prevents this.")
+
+
 def run(config, state, bot_state, client, dry_run, now=None, apps=None):
     sent = [(m, None) for m in incident_messages(bot_state, config, now)]
     today = (now or datetime.now(timezone.utc)).astimezone(IST).date().isoformat()
@@ -237,7 +280,10 @@ def run(config, state, bot_state, client, dry_run, now=None, apps=None):
     if progress_report.report_due(bot_state, config, now):
         sent.append((progress_report.build_report(state, apps, config, now), None))
         bot_state["last_progress_report_date"] = today
-    reminder = naukri_reminder(bot_state, config, now)
+    missed = missed_runs_message(bot_state, now)
+    if missed:
+        sent.append((missed, None))
+    reminder = naukri_reminder(bot_state, config, now, state=state)
     if reminder:
         sent.append(reminder)
         bot_state["last_naukri_reminder_date"] = today
