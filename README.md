@@ -6,7 +6,7 @@ career pages of about 76 companies hiring in India (many in Hyderabad and Bengal
 Workday career sites, scores each new opening against your
 resume and sends you the good ones, newest first.
 
-**➡️ Start here: [SETUP_GUIDE.md](SETUP_GUIDE.md)** (about 20 minutes, no coding).
+**➡️ Start here: [SETUP_GUIDE.md](SETUP_GUIDE.md)** (about 20 minutes, no coding) · 🌐 [Project page](https://kathi-tarun-kumar-reddy.github.io/job-alerts-bot/)
 
 - **Runs on GitHub Actions:** free for most users, and your laptop can stay off.
 - **Works for many tech roles:** DevOps/Cloud, Software, Data, ML/AI, QA/Testing, IT Support and Security.
