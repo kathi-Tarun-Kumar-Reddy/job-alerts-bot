@@ -4,6 +4,7 @@ load_settings() validates the file and explains every mistake in plain words.
 apply_settings() turns it into the engine configuration (roles, city,
 experience bands, alerts) that config/config.json does not hard-code.
 """
+import difflib
 import json
 import math
 import os
@@ -77,15 +78,59 @@ def _preferred_cities(value, known):
     return cities
 
 
+_TRUE, _FALSE = {"true", "yes", "y", "on", "1"}, {"false", "no", "n", "off", "0"}
+_JOB_TYPE_ALIASES = {
+    "devops": "devops_cloud", "cloud": "devops_cloud", "sre": "devops_cloud", "devops/cloud": "devops_cloud",
+    "developer": "software", "software developer": "software", "software engineer": "software",
+    "ml": "ml_ai", "ai": "ml_ai", "ml/ai": "ml_ai", "machine learning": "ml_ai",
+    "qa": "qa_testing", "testing": "qa_testing", "tester": "qa_testing",
+    "support": "it_support", "it": "it_support", "cyber security": "security", "cybersecurity": "security",
+}
+
+
+def _forgive(s):
+    """Accept the small slips people make when editing JSON by hand."""
+    for key in _BOOLEANS:
+        value = s[key]
+        if isinstance(value, str) and value.strip().lower() in _TRUE | _FALSE:
+            s[key] = value.strip().lower() in _TRUE
+    years = s["experience_years"]
+    if isinstance(years, str):
+        text = years.strip().lower().replace("years", "").replace("year", "").strip()
+        if text in ("", "null", "none", "auto"):
+            s["experience_years"] = None
+        else:
+            try:
+                s["experience_years"] = float(text)
+            except ValueError:
+                pass
+    types = s["job_types"]
+    if isinstance(types, str):
+        types = [t for t in types.split(",")]
+    if isinstance(types, list):
+        s["job_types"] = [_JOB_TYPE_ALIASES.get(t.strip().lower(), t.strip().lower().replace(" ", "_"))
+                          if isinstance(t, str) else t for t in types]
+    for key in _LISTS:
+        if isinstance(s[key], str):
+            s[key] = [p.strip() for p in s[key].split(",") if p.strip()]
+    return s
+
+
 def validate_settings(raw):
     from jobbot.matching.role_presets import PRESETS
     from jobbot.matching.location_utils import CITIES
     if not isinstance(raw, dict):
         raise SettingsError("my_settings.json must be a JSON object { ... }")
-    unknown = sorted(k for k in raw if k not in DEFAULT_SETTINGS and not k.startswith("_"))
+    raw = {k.strip().lower() if isinstance(k, str) else k: v for k, v in raw.items()}
+    unknown = sorted(k for k in raw if k not in DEFAULT_SETTINGS and not str(k).startswith("_"))
     if unknown:
-        raise SettingsError(f"Unknown setting(s) in my_settings.json: {', '.join(unknown)}")
-    s = {**DEFAULT_SETTINGS, **{k: v for k, v in raw.items() if not k.startswith("_")}}
+        hints = []
+        for k in unknown:
+            close = difflib.get_close_matches(str(k), DEFAULT_SETTINGS, n=1)
+            hints.append(f"{k!r} (did you mean {close[0]!r}?)" if close else repr(k))
+        raise SettingsError("Unknown setting(s) in my_settings.json: " + ", ".join(hints)
+                            + ". Setting names must be spelled exactly as in SETUP_GUIDE.md, step 3.")
+    s = _forgive({**DEFAULT_SETTINGS, **{k: v for k, v in raw.items() if not k.startswith("_")}})
 
     cities = _preferred_cities(s["preferred_city"], CITIES)
     s["preferred_cities"] = cities
@@ -93,20 +138,25 @@ def validate_settings(raw):
 
     types = s["job_types"]
     if not isinstance(types, list) or not types or any(t not in PRESETS for t in types):
-        raise SettingsError("job_types must list one or more of: " + ", ".join(PRESETS))
+        bad = [t for t in types if t not in PRESETS] if isinstance(types, list) else [types]
+        raise SettingsError("job_types must list one or more of: " + ", ".join(PRESETS)
+                            + (f" (not understood: {', '.join(map(repr, bad))})" if bad else "")
+                            + '. Example: "job_types": ["software", "data"]')
 
     years = s["experience_years"]
     if years is not None and (not isinstance(years, (int, float)) or isinstance(years, bool)
                               or not 0 <= years <= 50):
-        raise SettingsError("experience_years must be a number from 0 to 50, or null to read it from your resume")
+        raise SettingsError("experience_years must be a number from 0 to 50, or null to read it from your resume. "
+                            'Examples: "experience_years": 3   "experience_years": 4.5   "experience_years": null')
 
     for key in _BOOLEANS:
         if not isinstance(s[key], bool):
-            raise SettingsError(f"{key} must be true or false")
+            raise SettingsError(f"{key} must be true or false, without quotes. Example: \"{key}\": true")
     for key in _LISTS:
         items = s[key]
         if not isinstance(items, list) or not all(isinstance(i, str) and 0 < len(i.strip()) <= 60 for i in items):
-            raise SettingsError(f"{key} must be a list of short texts, e.g. [\"Kubernetes Engineer\"]")
+            raise SettingsError(f"{key} must be a list of short texts (60 characters at most each), "
+                                f"e.g. \"{key}\": [\"Kubernetes Engineer\"] or [] for none")
         if len(items) > 20:
             raise SettingsError(f"{key} may contain at most 20 entries")
     return s
@@ -116,11 +166,32 @@ def load_settings(path=None):
     path = Path(path or os.getenv("MY_SETTINGS_FILE") or SETTINGS_FILE)
     if not path.is_file():
         raise SettingsError(f"{path} is missing. Copy the example from SETUP_GUIDE.md and fill it in.")
+    text = path.read_text(encoding="utf-8-sig")
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        raw = json.loads(text)
     except json.JSONDecodeError as exc:
-        raise SettingsError(f"{path} is not valid JSON (line {exc.lineno}): {exc.msg}") from exc
+        raise SettingsError(_json_help(path, text, exc)) from exc
     return validate_settings(raw)
+
+
+def _json_help(path, text, exc):
+    """Explain a JSON syntax error in plain words, with the line that is wrong."""
+    lines = text.splitlines()
+    line = lines[exc.lineno - 1].strip() if 0 < exc.lineno <= len(lines) else ""
+    previous = next((lines[i].strip() for i in range(exc.lineno - 2, -1, -1) if lines[i].strip()), "")
+    if any(q in text for q in "\u201c\u201d\u2018\u2019"):
+        tip = "It contains curly quotes (\u201c \u201d). Use plain straight quotes \" only."
+    elif line.startswith(("}", "]")) and previous.endswith(","):
+        tip = "Remove the comma at the end of the line before it: the last item must not end with a comma."
+    elif exc.msg.startswith("Expecting ',' delimiter"):
+        tip = "A comma is missing at the end of the line before it (every line except the last needs one)."
+    elif exc.msg.startswith("Expecting property name") or exc.msg.startswith("Expecting value"):
+        tip = ('Text must be in straight double quotes ("Hyderabad"), but true, false, null and numbers '
+               "must not be. Check for a missing quote or an extra comma.")
+    else:
+        tip = "Compare this line with the example in SETUP_GUIDE.md, step 3."
+    return (f"{path} has a typing mistake on line {exc.lineno}: {exc.msg}.\n"
+            f"    Line {exc.lineno}: {line[:120]}\n    How to fix: {tip}")
 
 
 def profile_experience(path=None):

@@ -58,18 +58,33 @@ encrypted and never shown in logs.
 
 ## Step 3: Choose your city and job types
 
-Open `config/my_settings.json` and click the ✏️ (edit) button. Change the values, then click
-**Commit changes**.
+Open `config/my_settings.json` and click the ✏️ (edit) button. Every setting has a help line
+just above it (the lines starting with `_`) listing what you can choose. Change the values,
+then click **Commit changes**.
 
-```json
-{
-  "preferred_city": "Bengaluru",
-  "other_indian_cities": true,
-  "remote_jobs": true,
-  "job_types": ["devops_cloud"],
-  "experience_years": null
-}
-```
+### Editing rules (most setup errors come from these)
+
+1. Change only the value **after** the colon. Don't rename or delete the setting names.
+2. Text goes in straight double quotes: `"Hyderabad"`. If you copy from WhatsApp or Word, the
+   quotes may turn curly (`“Hyderabad”`). Retype them as plain quotes `"`.
+3. `true`, `false`, `null` and numbers have **no** quotes: `true`, `4.5`, `null`.
+4. Every line ends with a comma, **except the last setting** before the closing `}`.
+5. Lists use square brackets, with a comma between items: `["Hyderabad", "Chennai"]`.
+   An empty list is `[]`.
+6. Don't paste the whole list of cities or job types. Pick only the ones you want.
+
+### Ready-made examples (copy the lines you need)
+
+| I want… | Set |
+|---|---|
+| One city, plus other cities lower down | `"preferred_city": "Pune",` and `"other_indian_cities": true,` |
+| Only these 3 cities | `"preferred_city": ["Hyderabad", "Bengaluru", "Chennai"],` and `"other_indian_cities": false,` |
+| Only my cities, no remote jobs | `"other_indian_cities": false,` and `"remote_jobs": false,` |
+| Software developer jobs | `"job_types": ["software"],` |
+| Data and AI jobs | `"job_types": ["data", "ml_ai"],` |
+| Fresher | `"experience_years": 0,` |
+| My resume doesn't state my experience | `"experience_years": 3.5,` (your number) |
+| Skip contract jobs | `"exclude_title_keywords": ["contract"],` |
 
 | Setting | What it does | Example |
 |---|---|---|
@@ -101,10 +116,27 @@ Open `config/my_settings.json` and click the ✏️ (edit) button. Change the va
 | `it_support` | Technical and application support, system and network administration, DBA |
 | `security` | Security engineer, SOC analyst, cyber security, VAPT, cloud security |
 
-Supported cities: every major Indian city, including Bengaluru, Hyderabad, Pune, Chennai,
-Mumbai, Delhi NCR, Noida, Gurugram, Kolkata, Kochi, Coimbatore, Ahmedabad, Jaipur, Indore,
-Chandigarh, Thiruvananthapuram, Visakhapatnam and Bhubaneswar. If yours is missing, the
-setup check (step 6) lists every supported name.
+Supported cities: every major Indian city. The full list is in the `_preferred_city` help line
+of `config/my_settings.json`. Common spellings such as Bangalore, Gurgaon, Vizag and Trichy
+also work.
+
+### Common mistakes: wrong and right
+
+| ❌ Wrong | ✅ Right | Why |
+|---|---|---|
+| `"preferred_city": "Ahmedabad, Bengaluru, Bhopal, …"` (every city) | `"preferred_city": ["Hyderabad", "Chennai"]` | Pick up to 5 cities. For all of India, use `"other_indian_cities": true` |
+| `"preferred_city": “Hyderabad”` | `"preferred_city": "Hyderabad"` | Curly quotes aren't allowed; use plain `"` |
+| `"preferred_city": Hyderabad` | `"preferred_city": "Hyderabad"` | Text needs quotes |
+| `"experience_years": "4 years"` | `"experience_years": 4` | A plain number, no quotes |
+| `"remote_jobs": "true"` or `True` | `"remote_jobs": true` | Lowercase `true`/`false`, no quotes |
+| `"job_types": "software, data"` | `"job_types": ["software", "data"]` | A list, in square brackets |
+| `"fortnightly_report": true,` followed by `}` | `"fortnightly_report": true` followed by `}` | No comma after the last setting |
+| `"preferred_city": "Hyderabad"` followed by `"other_indian_cities": true` | `"preferred_city": "Hyderabad",` | A comma at the end of each line (except the last) |
+| `"prefered_city": "Pune"` | `"preferred_city": "Pune"` | Setting names must be spelled exactly |
+
+The bot forgives some small slips (for example `"yes"` for `true`, `"4.5"` for `4.5`, or
+`"Bangalore"` for Bengaluru). For anything else, the setup check (step 6) tells you the
+**line number** and **how to fix it**.
 
 ---
 
@@ -224,8 +256,11 @@ The bot only **reads** those alert emails. It never sends, deletes or changes an
 | "This repository is public" | Settings → General → Danger Zone → **Change visibility** → Private |
 | "No resume found" / "Very little text could be read" | Upload a text-based PDF, a .docx or a .txt to `resume/`, or use the `RESUME_TEXT` secret |
 | "Your resume does not state your total experience" | Set `"experience_years": 4` (your number) in `config/my_settings.json` |
-| "is not a known Indian city" | Use cities from the list shown in the error message (not the whole list) |
+| "has a typing mistake on line …" | Open `config/my_settings.json`, go to that line and follow the "How to fix" text. See *Common mistakes* in step 3 |
+| "Unknown setting(s) … did you mean …" | A setting name is misspelled. Use the suggested name |
+| "is not a known Indian city" | Use cities from the `_preferred_city` help line (not the whole list) |
 | "the maximum is 5" | List at most 5 cities. For all of India, keep your main cities and set `"other_indian_cities": true` |
+| "job_types must list one or more of" | Use the exact names from the job types table, in a list: `["software"]` |
 | Buttons don't respond | Taps are handled at the next hourly run. Check `TELEGRAM_AUTHORIZED_USER_ID`. |
 | "Permission denied" when saving state | Step 5: choose **Read and write permissions** |
 | Too many or too few alerts | Change `job_types`, `other_indian_cities`, `extra_title_keywords` or `exclude_title_keywords` |

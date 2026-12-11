@@ -28,6 +28,11 @@ def mine(**overrides):
     return base
 
 
+def settings_presets():
+    from jobbot.matching.role_presets import PRESETS
+    return PRESETS
+
+
 def config_for(**overrides):
     return config_loader.load_config(REPO / "config" / "config.json", settings=mine(**overrides))
 
@@ -54,8 +59,10 @@ class SettingsTests(unittest.TestCase):
             (mine(job_types=[]), "job_types must list"),
             (mine(experience_years=-1), "experience_years"),
             (mine(experience_years="five"), "experience_years"),
-            (mine(remote_jobs="yes"), "remote_jobs must be true or false"),
-            (mine(extra_title_keywords="sre"), "extra_title_keywords must be a list"),
+            (mine(remote_jobs="maybe"), "remote_jobs must be true or false"),
+            (mine(job_types=["software", "astrology"]), "not understood: 'astrology'"),
+            ({**mine(), "prefered_city": "Pune"}, "did you mean 'preferred_city'?"),
+            (mine(extra_title_keywords=5), "extra_title_keywords must be a list"),
             ({**mine(), "favourite_colour": "blue"}, "Unknown setting"),
         ]
         for raw, message in cases:
@@ -64,12 +71,42 @@ class SettingsTests(unittest.TestCase):
             self.assertIn(message, str(ctx.exception))
 
     def test_invalid_json_points_to_the_line(self):
+        cases = [
+            ('{\n "preferred_city": "Pune",\n}', "Remove the comma"),
+            ('{\n "preferred_city": "Pune"\n "remote_jobs": true\n}', "A comma is missing"),
+            ('{\n "preferred_city": Pune\n}', "straight double quotes"),
+            ('{\n "preferred_city": \u201cPune\u201d\n}', "curly quotes"),
+        ]
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "my_settings.json"
-            path.write_text('{\n "preferred_city": "Pune",\n}', encoding="utf-8")
-            with self.assertRaises(settings.SettingsError) as ctx:
-                settings.load_settings(path)
-            self.assertIn("line", str(ctx.exception))
+            for text, tip in cases:
+                path.write_text(text, encoding="utf-8")
+                with self.assertRaises(settings.SettingsError) as ctx:
+                    settings.load_settings(path)
+                self.assertIn("line", str(ctx.exception))
+                self.assertIn(tip, str(ctx.exception), text)
+
+    def test_help_lines_match_what_is_accepted(self):
+        raw = json.loads((REPO / "config" / "my_settings.json").read_text(encoding="utf-8"))
+        states = {"Karnataka", "Kerala", "Maharashtra", "Tamil Nadu", "Telangana"}
+        for city in sorted(set(location_utils.CITIES) - states):
+            self.assertIn(city, raw["_preferred_city"])
+        for job_type in settings_presets():
+            self.assertIn(job_type, raw["_job_types"])
+        for key in settings.DEFAULT_SETTINGS:          # every setting has a help line above it
+            self.assertIn("_" + key, raw, key)
+
+    def test_small_slips_are_accepted(self):
+        s = settings.validate_settings(mine(remote_jobs="yes", walk_in_alerts="False", experience_years="4.5",
+                                            job_types="DevOps, QA", Preferred_City="Bangalore",
+                                            exclude_title_keywords="contract, night shift"))
+        self.assertIs(s["remote_jobs"], True)
+        self.assertIs(s["walk_in_alerts"], False)
+        self.assertEqual(s["experience_years"], 4.5)
+        self.assertEqual(s["job_types"], ["devops_cloud", "qa_testing"])
+        self.assertEqual(s["preferred_cities"], ["Bengaluru"])
+        self.assertEqual(s["exclude_title_keywords"], ["contract", "night shift"])
+        self.assertIsNone(settings.validate_settings(mine(experience_years=""))["experience_years"])
 
     def test_experience_bands_follow_the_user(self):
         c = config_for(experience_years=2)["candidate"]
