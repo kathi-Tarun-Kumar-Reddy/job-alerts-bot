@@ -286,6 +286,53 @@ run that never starts can't send you any message. Two free services fix this.
    - Request body: `{"ref":"main"}`
 3. Save and press **Test run**. A new run appears in your **Actions** tab.
 
+**Or use Google Apps Script instead of cron-job.org** (free, runs on Google's servers with
+your Google account; use the same token from step 1):
+
+1. Open [script.google.com](https://script.google.com) → **New project**. Replace the code with
+   this, putting your GitHub username and repository name in the URL:
+
+   ```javascript
+   // Starts the Job Alerts workflow on GitHub. The token is kept in Script Properties, not here.
+   function startJobBot() {
+     var hour = Number(Utilities.formatDate(new Date(), 'Asia/Kolkata', 'H'));
+     if (hour >= 1 && hour < 7) return;                 // quiet hours 01:00-06:59 IST
+     var token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
+     if (!token) throw new Error('Add GITHUB_TOKEN in Project Settings > Script Properties');
+     var res = UrlFetchApp.fetch(
+       'https://api.github.com/repos/<your-username>/<your-repo>/actions/workflows/job-alerts.yml/dispatches',
+       { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+         headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json',
+                    'X-GitHub-Api-Version': '2022-11-28' },
+         payload: JSON.stringify({ ref: 'main' }) });
+     var code = res.getResponseCode();
+     console.log('GitHub answered ' + code + (code === 204 ? ' (OK, run started)' : ': ' + res.getContentText().slice(0, 300)));
+     if (code !== 204) throw new Error('GitHub answered ' + code + ' - see the log above');
+   }
+   ```
+2. **Project Settings** (gear icon) → **Script Properties** → **Add script property**:
+   name `GITHUB_TOKEN`, value = your token → **Save**. Never paste the token into the code.
+3. Back in the editor, choose `startJobBot` → **Run** → **Review permissions** → pick your
+   account. Google shows "Google hasn't verified this app" because the script is your own:
+   **Advanced** → **Go to (project name) (unsafe)** → tick **Select all** → **Continue**.
+   The log should say `GitHub answered 204 (OK, run started)`.
+4. **Triggers** (clock icon) → **Add Trigger** → function `startJobBot`, deployment **Head**,
+   event source **Time-driven**, type **Hour timer**, **Every hour**, failure notifications
+   **Notify me immediately** → **Save**. Keep exactly one trigger. Google picks the minute
+   within each hour, and emails you if GitHub ever refuses (for example an expired token).
+   Want to test first? Make the trigger **Specific date and time** a few minutes ahead, check
+   that a run appears in **Actions**, then edit it to **Hour timer**.
+
+| GitHub answered | Meaning | Fix |
+|---|---|---|
+| 204 | Working | Nothing to do |
+| 401 | Token not accepted | Copy the token again, without spaces or line breaks |
+| 403 | Token lacks permission | Token → Repository permissions → **Actions: Read and write** |
+| 404 | Wrong address, or the token can't see the repository | Check `<your-username>/<your-repo>` and the token's repository access |
+| 422 | Wrong request body | The body must be `{"ref":"main"}` |
+
+Use one backup timer (cron-job.org **or** Apps Script), not both.
+
 No double alerts: if GitHub's own timer already ran in the last 40 minutes, the extra run
 stops straight away.
 
