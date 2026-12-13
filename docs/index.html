@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Job Alerts Bot · India tech jobs on Telegram, matched to your resume</title>
-<meta name="description" content="Free, self-hosted job alerts for India. Upload your resume, pick your cities, and get matching tech jobs on Telegram every hour. Runs on your own private GitHub. Never applies for you.">
+<meta name="description" content="Free job alerts for India. Give your resume, pick your cities, and get new tech jobs that fit you on Telegram every hour. Runs in your own private GitHub copy. Never applies for you.">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%94%3C/text%3E%3C/svg%3E">
@@ -102,7 +102,7 @@ h1{font-size:clamp(36px,4.4vw,56px);line-height:1.08;letter-spacing:-.035em;marg
 .phone-note{margin:12px 0 0;font-size:13px;color:var(--faint);text-align:center}
 
 /* ---------- stats ---------- */
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:56px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:56px}
 .stat{background:var(--surface);padding:20px 16px;text-align:center}
 .stat b{display:block;font-size:clamp(26px,3vw,32px);letter-spacing:-.02em;font-weight:800;line-height:1.2}
 .stat span{color:var(--muted);font-size:13.5px}
@@ -116,6 +116,7 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.12;letter-spacing:-.03em;margi
 .sec-head p{color:var(--muted);font-size:17px;margin:0}
 .grid{display:grid;gap:16px}
 .g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
 .card{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:24px}
 
 /* steps */
@@ -125,7 +126,14 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.12;letter-spacing:-.03em;margi
 .step ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
 .step li{margin:4px 0}
 .step b{color:var(--text)}
-.step-cta{margin-top:22px;display:flex;justify-content:center}
+.step-cta{margin-top:22px;display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+.flow{position:relative;text-align:center}
+.flow .big{font-size:34px;line-height:1;margin-bottom:12px}
+.flow h3{margin:0 0 6px;font-size:18px}
+.flow p{margin:0;color:var(--muted);font-size:15px}
+.flow .n{position:absolute;top:14px;left:16px;font-size:13px;font-weight:800;color:var(--faint)}
+.need{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.need .pill::before{content:"•"}
 
 /* builder */
 .builder{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px;align-items:start}
@@ -245,9 +253,9 @@ footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
   .hero-grid{grid-template-columns:1fr;gap:40px}
   .builder,.score,.privacy{grid-template-columns:1fr}
   .code-card{position:static}
-  .g3{grid-template-columns:repeat(2,1fr)}
+  .g3,.g4{grid-template-columns:repeat(2,1fr)}
   .levels{grid-template-columns:repeat(2,1fr)}
-  .stats{grid-template-columns:repeat(3,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
   .privacy{padding:28px}
 }
 @media (max-width:720px){
@@ -256,9 +264,8 @@ footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
   .menu-btn{display:grid}
   #themeBtn{margin-left:auto}
   .nav .gh{display:none}
-  .g3,.jt,.toggles,.levels{grid-template-columns:1fr}
+  .g3,.g4,.jt,.toggles,.levels{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(2,1fr)}
-  .stats .stat:last-child{grid-column:1/-1}
   section{padding:64px 0}
   .hero{padding-top:36px}
 }
@@ -274,10 +281,10 @@ footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
   <div class="wrap nav">
     <a class="logo" href="#"><span class="logo-mark" aria-hidden="true">🔔</span>Job Alerts Bot</a>
     <nav class="nav-links" id="navLinks" aria-label="Main">
-      <a href="#how">How it works</a>
-      <a href="#builder">Settings</a>
-      <a href="#score">Match score</a>
-      <a href="#faq">FAQ</a>
+      <a href="#what">What it does</a>
+      <a href="#how">Get started</a>
+      <a href="#builder">Choose jobs</a>
+      <a href="#faq">Questions</a>
     </nav>
     <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -298,19 +305,19 @@ footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <span class="badge"><b>FREE</b> Runs on your own private GitHub</span>
-        <h1>New tech jobs, <span class="grad-text">matched to your resume</span>, on Telegram.</h1>
-        <p class="lead">Upload your resume and pick your cities. Every hour the bot checks company career pages,
-          scores each new job against your resume and sends you only the good ones. You apply yourself.</p>
+        <span class="badge"><b>FREE</b> For tech jobs in India</span>
+        <h1>New jobs that <span class="grad-text">fit your resume</span>, sent to your phone.</h1>
+        <p class="lead">Every hour it looks at the career pages of about 100 companies, picks the new jobs
+          that suit your resume and city, and sends them to you on Telegram. You read them and apply yourself.</p>
         <div class="cta">
-          <a class="btn btn-primary" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/generate">
-            Use this template
+          <a class="btn btn-primary" href="#how">
+            Get started
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
-          <a class="btn btn-ghost" href="#how">How it works</a>
+          <a class="btn btn-ghost" href="#what">What it does</a>
         </div>
         <div class="pills">
-          <span class="pill">No coding</span><span class="pill">~20 min setup</span>
+          <span class="pill">Free</span><span class="pill">No coding</span>
           <span class="pill">Laptop can stay off</span><span class="pill">Never applies for you</span>
         </div>
       </div>
@@ -331,79 +338,101 @@ footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
             </div>
           </div>
         </div>
-        <p class="phone-note">Example alerts (made-up jobs). Tap a command to try it.</p>
+        <p class="phone-note">This is what you get on Telegram (example jobs). Tap a button below the chat to try it.</p>
       </div>
     </div>
 
     <div class="stats reveal">
-      <div class="stat"><b data-count="76">76</b><span>company job boards</span></div>
-      <div class="stat"><b data-count="21">21</b><span>Workday career sites</span></div>
-      <div class="stat"><b data-count="7">7</b><span>job types</span></div>
-      <div class="stat"><b data-count="45">45</b><span>Indian cities</span></div>
-      <div class="stat"><b>₹0</b><span>for most users</span></div>
+      <div class="stat"><b data-count="97">97</b><span>company career pages</span></div>
+      <div class="stat"><b>Every hour</b><span>7 AM to midnight</span></div>
+      <div class="stat"><b data-count="45">45</b><span>Indian cities to pick from</span></div>
+      <div class="stat"><b>₹0</b><span>for most people</span></div>
     </div>
   </div>
 </div>
 
-<!-- ================= HOW ================= -->
-<section id="how">
+<!-- ================= WHAT ================= -->
+<section id="what">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="eyebrow">How it works</span>
-      <h2>Set it up once. It runs by itself.</h2>
-      <p>Three steps in your browser, about 20 minutes. No server and no app to install.</p>
+      <span class="eyebrow">What it does</span>
+      <h2>Like a friend who checks job sites for you, every hour.</h2>
+      <p>You set it up once. After that it works on its own, even when your laptop is off.</p>
+    </div>
+    <div class="grid g4">
+      <div class="card flow reveal"><span class="n">1</span><div class="big" aria-hidden="true">📄</div><h3>You give your resume</h3><p>And pick your cities and the kind of job you want.</p></div>
+      <div class="card flow reveal"><span class="n">2</span><div class="big" aria-hidden="true">🔍</div><h3>It looks for new jobs</h3><p>Every hour, on the career pages of about 100 companies hiring in India.</p></div>
+      <div class="card flow reveal"><span class="n">3</span><div class="big" aria-hidden="true">⭐</div><h3>It keeps the good ones</h3><p>Each job gets a score for how well it fits you. Poor fits are dropped.</p></div>
+      <div class="card flow reveal"><span class="n">4</span><div class="big" aria-hidden="true">📱</div><h3>You get them on Telegram</h3><p>With the job link. You decide, and you apply yourself.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW ================= -->
+<section id="how" class="alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Get started</span>
+      <h2>Three steps, about 20 minutes.</h2>
+      <p>Everything happens in your web browser. Nothing to install, no coding.</p>
+    </div>
+    <div class="need reveal">
+      <span class="pill">A free GitHub account</span>
+      <span class="pill">Telegram on your phone</span>
+      <span class="pill">Your resume (PDF, Word or .txt)</span>
     </div>
     <div class="grid g3">
       <div class="card step reveal">
         <div class="num">1</div>
-        <h3>Make your private copy</h3>
-        <p>Your resume and job list stay in your own GitHub account.</p>
-        <ul><li>Click <b>Use this template</b></li><li>Choose <b>Private</b> → Create</li></ul>
+        <h3>Make your own copy</h3>
+        <p>One click makes a private copy that only you can see.</p>
+        <ul><li>Click <b>Use this template</b></li><li>Choose <b>Private</b>, then <b>Create</b></li></ul>
       </div>
       <div class="card step reveal">
         <div class="num">2</div>
-        <h3>Add resume &amp; settings</h3>
-        <p>Upload your resume and choose your cities and job types.</p>
-        <ul><li>Upload to the <b>resume</b> folder</li><li>Paste settings from the <a href="#builder">builder below</a></li></ul>
+        <h3>Add your resume and choices</h3>
+        <p>Upload your resume and say which jobs and cities you want.</p>
+        <ul><li>Upload it to the <b>resume</b> folder</li><li>Make your choices <a href="#builder">below</a> and paste them in</li></ul>
       </div>
       <div class="card step reveal">
         <div class="num">3</div>
-        <h3>Connect Telegram</h3>
-        <p>Create your own bot and paste three values into GitHub.</p>
-        <ul><li>@BotFather → <b>/newbot</b></li><li>Add 3 secrets in GitHub settings</li></ul>
+        <h3>Connect your Telegram</h3>
+        <p>Make your own Telegram bot so alerts come to you.</p>
+        <ul><li>Talk to <b>@BotFather</b> in Telegram</li><li>Paste 3 codes into GitHub (the guide shows where)</li></ul>
       </div>
     </div>
     <div class="step-cta reveal">
-      <a class="btn btn-ghost" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/blob/main/SETUP_GUIDE.md">Step-by-step setup guide →</a>
+      <a class="btn btn-primary" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/blob/main/SETUP_GUIDE.md">Open the step-by-step guide →</a>
+      <a class="btn btn-ghost" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/generate">Make my copy</a>
     </div>
   </div>
 </section>
 
 <!-- ================= BUILDER ================= -->
-<section id="builder" class="alt">
+<section id="builder">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="eyebrow">Settings builder</span>
-      <h2>Pick your options. Copy one file.</h2>
-      <p>Your choices make a ready <span class="inline-code">config/my_settings.yml</span>. Nothing you pick leaves this page.</p>
+      <span class="eyebrow">Choose your jobs</span>
+      <h2>Tap what you want. Copy the result.</h2>
+      <p>This makes your settings for step 2. Tap <b>Copy</b> and paste it into your copy, as the box on the right explains. Nothing you pick leaves this page.</p>
     </div>
     <div class="builder reveal">
       <div class="card">
         <div class="field">
-          <div class="field-h"><b>Your cities</b><small id="cityCount">1 / 5 selected</small></div>
+          <div class="field-h"><b>Cities you want to work in</b><small id="cityCount">1 / 5 selected</small></div>
           <input class="search" id="citySearch" type="search" placeholder="Search all 45 cities…" aria-label="Search a city">
           <div class="chips" id="cities"></div>
         </div>
         <div class="field">
-          <div class="field-h"><b>Job types</b><small>pick one or more</small></div>
+          <div class="field-h"><b>Kind of job</b><small>pick one or more</small></div>
           <div class="jt" id="jobTypes"></div>
         </div>
         <div class="field">
-          <div class="field-h"><b>Experience</b><small id="expHint">read from your resume</small></div>
+          <div class="field-h"><b>Your experience</b><small id="expHint">read from your resume</small></div>
           <div class="seg" id="expMode">
-            <button type="button" aria-pressed="true" data-mode="auto">From resume</button>
-            <button type="button" aria-pressed="false" data-mode="fresher">Fresher</button>
-            <button type="button" aria-pressed="false" data-mode="years">Years</button>
+            <button type="button" aria-pressed="true" data-mode="auto">From my resume</button>
+            <button type="button" aria-pressed="false" data-mode="fresher">I'm a fresher</button>
+            <button type="button" aria-pressed="false" data-mode="years">Set years</button>
           </div>
           <div class="range-row" id="expRange" hidden>
             <input type="range" id="years" min="0.5" max="20" step="0.5" value="3" aria-label="Years of experience">
@@ -411,16 +440,16 @@ footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
           </div>
         </div>
         <div class="field">
-          <div class="field-h"><b>Options</b></div>
+          <div class="field-h"><b>Extras</b></div>
           <div class="toggles">
-            <label class="tog">Other Indian cities too<input type="checkbox" data-key="other_indian_cities" checked></label>
+            <label class="tog">Also other Indian cities<input type="checkbox" data-key="other_indian_cities" checked></label>
             <label class="tog">Remote jobs (India)<input type="checkbox" data-key="remote_jobs" checked></label>
-            <label class="tog">Walk-in drive alerts<input type="checkbox" data-key="walk_in_alerts" checked></label>
+            <label class="tog">Walk-in interview alerts<input type="checkbox" data-key="walk_in_alerts" checked></label>
             <label class="tog">Walk-ins in other cities<input type="checkbox" data-key="walk_in_other_cities"></label>
-            <label class="tog">9 PM daily summary<input type="checkbox" data-key="daily_summary" checked></label>
-            <label class="tog">Fortnightly report<input type="checkbox" data-key="fortnightly_report" checked></label>
-            <label class="tog">Senior / Manager roles<input type="checkbox" data-key="include_senior_roles"></label>
-            <label class="tog">Internships &amp; trainee<input type="checkbox" data-key="include_internships"></label>
+            <label class="tog">Summary every night (9 PM)<input type="checkbox" data-key="daily_summary" checked></label>
+            <label class="tog">Report every 2 weeks<input type="checkbox" data-key="fortnightly_report" checked></label>
+            <label class="tog">Senior and manager jobs<input type="checkbox" data-key="include_senior_roles"></label>
+            <label class="tog">Internships and trainee jobs<input type="checkbox" data-key="include_internships"></label>
           </div>
         </div>
       </div>
@@ -432,24 +461,24 @@ footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
         </div>
         <pre class="yaml" id="yaml" aria-live="polite"></pre>
         <div class="warn" id="warn" hidden></div>
-        <p class="code-foot">In your copy: open <span class="inline-code">config/my_settings.yml</span> → ✏️ Edit → select all → paste → <b>Commit changes</b>.</p>
+        <p class="code-foot">How to use it: tap <b>Copy</b>. In your copy on GitHub, open the file <span class="inline-code">config/my_settings.yml</span>, click ✏️, delete everything, paste, then click <b>Commit changes</b>.</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ================= SCORE ================= -->
-<section id="score">
+<section id="score" class="alt">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="eyebrow">Match score</span>
-      <h2>Every alert says <span class="grad-text">why</span> it matched.</h2>
-      <p>Each job gets a score out of 100 from five parts. Tap an example.</p>
+      <span class="eyebrow">How it picks</span>
+      <h2>Every job gets a <span class="grad-text">score out of 100</span>.</h2>
+      <p>The higher the score, the better the job fits you. Tap an example to see how a score is made.</p>
     </div>
     <div class="tabs reveal" role="group" aria-label="Example matches">
-      <button class="chip" type="button" aria-pressed="true" data-ex="0">Strong match</button>
-      <button class="chip" type="button" aria-pressed="false" data-ex="1">Good match</button>
-      <button class="chip" type="button" aria-pressed="false" data-ex="2">Weaker match</button>
+      <button class="chip" type="button" aria-pressed="true" data-ex="0">Great fit</button>
+      <button class="chip" type="button" aria-pressed="false" data-ex="1">Good fit</button>
+      <button class="chip" type="button" aria-pressed="false" data-ex="2">Maybe</button>
     </div>
     <div class="score reveal">
       <div class="card ring-box">
@@ -469,28 +498,28 @@ footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
       </div>
     </div>
     <div class="levels reveal">
-      <div class="lv"><b>🚨 Urgent · 80+</b><small>Posted in the last hour. Sent first.</small></div>
-      <div class="lv"><b>🔥 High · 80+</b><small>Sent one by one, your city first.</small></div>
-      <div class="lv"><b>✅ Good · 65+</b><small>Sent after high matches.</small></div>
-      <div class="lv"><b>🔎 Review · 50+</b><small>Grouped in one digest. Under 50: not sent.</small></div>
+      <div class="lv"><b>🚨 Urgent · 80+</b><small>Great fit, posted in the last hour. Sent first.</small></div>
+      <div class="lv"><b>🔥 High · 80+</b><small>Great fit. Sent one by one, your city first.</small></div>
+      <div class="lv"><b>✅ Good · 65+</b><small>Good fit. Sent after the great ones.</small></div>
+      <div class="lv"><b>🔎 Maybe · 50+</b><small>Sent together in one message. Below 50 is not sent.</small></div>
     </div>
   </div>
 </section>
 
 <!-- ================= FEATURES ================= -->
-<section class="alt">
+<section>
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="eyebrow">What you get</span>
-      <h2>Fewer, better alerts, and a tracker that updates itself.</h2>
+      <span class="eyebrow">Also included</span>
+      <h2>Helpful extras, already switched on.</h2>
     </div>
     <div class="grid g3">
-      <div class="feat reveal"><div class="ic">🧩</div><h3>Skill gaps</h3><p>The skills you have and the ones the job wants that you're missing.</p></div>
-      <div class="feat reveal"><div class="ic">📋</div><h3>One-tap tracking</h3><p>Apply, Save, Details, Applied and Not interested buttons on every alert.</p></div>
-      <div class="feat reveal"><div class="ic">🚶</div><h3>Walk-in drives</h3><p>Walk-in interviews in your cities, always sent on their own.</p></div>
-      <div class="feat reveal"><div class="ic">📊</div><h3>Auto dashboard</h3><p>A tracker page in your copy lists applications and open matches after every run.</p></div>
-      <div class="feat reveal"><div class="ic">🌙</div><h3>Daily summary</h3><p>A 9 PM recap of the day, plus a progress report every second Sunday.</p></div>
-      <div class="feat reveal"><div class="ic">🛠️</div><h3>Tells you what to fix</h3><p>A mistake in your settings? One clear Telegram message says what to change.</p></div>
+      <div class="feat reveal"><div class="ic">🧩</div><h3>Skills you're missing</h3><p>Each alert shows which of the job's skills you have, and which you don't yet.</p></div>
+      <div class="feat reveal"><div class="ic">📋</div><h3>Simple buttons</h3><p>Apply, Save, Details, Applied and Not interested, right on every alert.</p></div>
+      <div class="feat reveal"><div class="ic">🚶</div><h3>Walk-in interviews</h3><p>Walk-in drives in your cities, sent to you separately so you don't miss them.</p></div>
+      <div class="feat reveal"><div class="ic">📊</div><h3>Job tracker page</h3><p>A page in your copy lists the jobs you applied to and the ones still open.</p></div>
+      <div class="feat reveal"><div class="ic">🌙</div><h3>Nightly summary</h3><p>A short recap at 9 PM, plus a progress report every second Sunday.</p></div>
+      <div class="feat reveal"><div class="ic">🛠️</div><h3>Tells you what to fix</h3><p>Made a typo in your settings? A Telegram message tells you exactly what to change.</p></div>
     </div>
   </div>
 </section>
@@ -501,13 +530,13 @@ footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
     <div class="privacy reveal">
       <div>
         <span class="eyebrow">Privacy</span>
-        <h2>Your data stays in your account.</h2>
-        <p>There is no server and no account with us. The bot runs in your own private GitHub copy, with your own Telegram bot.</p>
+        <h2>Your information stays with you.</h2>
+        <p>You don't sign up with us, and we never see your resume. Everything runs in your own private copy, with your own Telegram bot.</p>
       </div>
       <ul class="ticks">
-        <li><span><b style="color:var(--text)">Stops if made public</b> · your copy must stay private</span></li>
-        <li><span><b style="color:var(--text)">No personal details saved</b> · only skills and experience</span></li>
-        <li><span><b style="color:var(--text)">Secrets stay secret</b> · tokens live in GitHub Secrets</span></li>
+        <li><span><b style="color:var(--text)">Only you can see it</b> · your copy is private, and the bot stops if it is made public</span></li>
+        <li><span><b style="color:var(--text)">No personal details saved</b> · only your skills and experience are used</span></li>
+        <li><span><b style="color:var(--text)">Codes stay hidden</b> · your Telegram codes are kept in GitHub's locked settings</span></li>
         <li><span><b style="color:var(--text)">Never applies for you</b> · no logins, no forms, nothing sent to employers</span></li>
       </ul>
     </div>
@@ -518,15 +547,16 @@ footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
 <section id="faq" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head reveal" style="text-align:center;margin-left:auto;margin-right:auto">
-      <span class="eyebrow">FAQ</span>
-      <h2>Questions</h2>
+      <span class="eyebrow">Questions</span>
+      <h2>Common questions</h2>
     </div>
     <div class="faq reveal">
-      <details><summary>Is it really free?</summary><p>Telegram is free. GitHub gives private repositories 2,000 free Actions minutes a month on the Free plan, and the bot normally uses less than that. Check GitHub's billing page for the current allowance.</p></details>
+      <details><summary>Is it really free?</summary><p>For most people, yes. Telegram is free. GitHub's free plan includes 2,000 minutes a month for running tasks like this, and the bot normally uses less than that. GitHub's billing page shows the current amount.</p></details>
       <details><summary>Does it apply to jobs for me?</summary><p>No, never. It finds and ranks jobs. You open each one and apply yourself on the employer's website.</p></details>
-      <details><summary>Do I need to know coding?</summary><p>No. You upload a file, paste your settings from the builder above, and add three values in GitHub. If something is wrong, the bot tells you on Telegram what to fix.</p></details>
-      <details><summary>Does my laptop need to stay on?</summary><p>No. It runs on GitHub every hour from 7 AM to midnight India time.</p></details>
-      <details><summary>Where do the jobs come from?</summary><p>Companies' own public job boards (Greenhouse, Lever, SmartRecruiters, Ashby and Workday), checked to hire in India. Optionally also your Naukri and LinkedIn alert emails. Companies with their own custom career portals aren't covered.</p></details>
+      <details><summary>Do I need to know coding?</summary><p>No. You upload your resume, paste your choices from this page, and copy 3 codes into GitHub. The guide shows every click. If something is wrong, the bot tells you on Telegram what to fix.</p></details>
+      <details><summary>Does my laptop need to stay on?</summary><p>No. It runs on GitHub's computers every hour from 7 AM to midnight India time, even when your laptop is off.</p></details>
+      <details><summary>What if it misses an hour?</summary><p>On busy days GitHub sometimes skips an hourly run. The setup guide has a free 10-minute fix under "Never miss a run": a backup timer that starts the bot every hour, and an alarm that tells you if it ever stops.</p></details>
+      <details><summary>Where do the jobs come from?</summary><p>From the official career pages of about 100 companies that hire in India. If you like, it can also read your Naukri and LinkedIn job-alert emails. Companies that use their own custom job portals are not covered.</p></details>
     </div>
   </div>
 </section>
@@ -535,11 +565,11 @@ footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
 <section style="padding-top:0">
   <div class="wrap">
     <div class="final reveal">
-      <h2>Your next job alert is <span class="grad-text">20 minutes away</span>.</h2>
-      <p>Make your private copy, add your resume, connect Telegram. That's it.</p>
+      <h2>Ready? It takes about <span class="grad-text">20 minutes</span>.</h2>
+      <p>Make your copy, add your resume, connect Telegram. Then new jobs come to your phone by themselves.</p>
       <div class="cta">
-        <a class="btn btn-primary" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/generate">Use this template</a>
-        <a class="btn btn-ghost" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/blob/main/SETUP_GUIDE.md">Setup guide</a>
+        <a class="btn btn-primary" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/blob/main/SETUP_GUIDE.md">Open the step-by-step guide</a>
+        <a class="btn btn-ghost" href="https://github.com/kathi-Tarun-Kumar-Reddy/job-alerts-bot/generate">Make my copy</a>
       </div>
     </div>
   </div>
@@ -750,7 +780,7 @@ footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
       state.exp = b.getAttribute("data-mode");
       qa("#expMode button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
       q("#expRange").hidden = state.exp !== "years";
-      q("#expHint").textContent = { auto: "read from your resume", fresher: "internships & trainee roles included", years: "your total years" }[state.exp];
+      q("#expHint").textContent = { auto: "read from your resume", fresher: "internships & trainee jobs included", years: "your total years of work" }[state.exp];
       renderYaml();
     });
   });
@@ -815,7 +845,7 @@ footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
   renderCities(); renderYaml();
 
   /* ---------- score demo ---------- */
-  var PARTS = [["Skills", 35], ["Role", 25], ["Experience", 15], ["Responsibilities", 15], ["Location", 10]];
+  var PARTS = [["Your skills", 35], ["Job title", 25], ["Experience", 15], ["Day-to-day work", 15], ["Location", 10]];
   var EX = [
     { v: [31, 25, 15, 11, 10], job: "DevOps Engineer in your city, skills overlap strongly" },
     { v: [24, 20, 15, 9, 5], job: "Software Engineer in another city, some skills missing" },
@@ -832,7 +862,7 @@ footer{padding:36px 0 46px;color:var(--faint);font-size:14px}
   function level(total) {
     if (total >= 80) return ["🔥 HIGH MATCH", "var(--hot)"];
     if (total >= 65) return ["✅ GOOD MATCH", "var(--a1)"];
-    if (total >= 50) return ["🔎 REVIEW", "var(--a2)"];
+    if (total >= 50) return ["🔎 MAYBE", "var(--a2)"];
     return ["Not sent", "var(--muted)"];
   }
   function showEx(i) {
